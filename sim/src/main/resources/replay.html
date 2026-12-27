@@ -8,100 +8,95 @@
 @font-face{font-family:Sora;font-weight:600;src:url(data:font/woff2;base64,{{sora-latin-600-normal}}) format("woff2")}
 @font-face{font-family:Inter;font-weight:400;src:url(data:font/woff2;base64,{{inter-latin-400-normal}}) format("woff2")}
 @font-face{font-family:Inter;font-weight:600;src:url(data:font/woff2;base64,{{inter-latin-600-normal}}) format("woff2")}
-:root{--obsidian:#0B0C10;--ink:#12141B;--slate:#181B24;--line:#262A36;--ivory:#F4F0E8;--mist:#9AA0B2;--amber:#FFB454;--ember:#FF8A3D;--done:#7EE2B8;color-scheme:dark}
+:root{--obsidian:#0B0C10;--ink:#12141B;--line:#262A36;--ivory:#F4F0E8;--mist:#9AA0B2;--amber:#FFB454;--ember:#FF8A3D;--done:#7EE2B8;color-scheme:dark}
 *{box-sizing:border-box}
+html,body{height:100%}
 body{margin:0;background:var(--obsidian);color:var(--ivory);font:400 16px/1.5 Inter,sans-serif}
-.wrap{max-width:1240px;margin:0 auto;padding:24px}
-header{display:flex;align-items:center;gap:12px;margin-bottom:24px}
-header svg{width:48px;height:48px;overflow:visible}
-.word{font:600 28px/1 Sora,sans-serif;letter-spacing:-.03em}
-.sub{color:var(--mist);margin-left:auto}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#app{position:relative;min-height:100%;display:grid;grid-template:auto 1fr auto/minmax(0,1fr) auto;padding:28px 40px 24px;pointer-events:none}
+#app>*{pointer-events:auto}
+header{grid-column:1/-1;display:flex;align-items:center;gap:10px 32px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;margin-right:auto}
+.brand svg{width:40px;height:40px;overflow:visible}
+.word{font:600 24px/1 Sora,sans-serif;letter-spacing:-.03em}
 #outer{transform-origin:92px 32px;animation:pulse 3.2s ease-in-out infinite alternate}
 @keyframes pulse{from{transform:scale(.9)}to{transform:scale(1.15)}}
-h1,h2{font-family:Sora,sans-serif;font-weight:600;letter-spacing:-.02em;margin:0}
-h1{font-size:24px;line-height:1.25}h2{font-size:20px;line-height:1.3}
-p{margin:4px 0 0;color:var(--mist)}
-.pick{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:24px}
-label{color:var(--mist);font-size:14px;flex:1 1 200px}
-select{display:block;width:100%;min-height:48px;margin-top:4px;padding:0 40px 0 16px;border:1px solid var(--line);border-radius:16px;background:var(--slate) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%239AA0B2' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 16px center;color:var(--ivory);font:inherit;appearance:none}
-:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
-.card{background:var(--slate);border:1px solid var(--line);border-radius:24px;padding:24px}
-.stage{padding:0;overflow:hidden;background:var(--ink)}
-.stage .head{padding:24px 24px 0}
-canvas{display:block;width:100%;height:460px}
-.play{display:flex;align-items:center;gap:16px;padding:16px 24px;border-top:1px solid var(--line)}
-button{min-width:104px;min-height:48px;border:0;border-radius:24px;background:var(--amber);color:var(--obsidian);font:600 16px Inter,sans-serif;cursor:pointer}
-input[type=range]{flex:1;min-width:0;height:48px;accent-color:var(--amber)}
-#clock{min-width:84px;text-align:right;font:600 14px Sora,sans-serif;font-variant-numeric:tabular-nums}
-.chip{display:inline-flex;align-items:center;gap:8px;margin:16px 0;padding:6px 14px;border:1px solid var(--line);border-radius:999px;font-weight:600;font-size:14px;color:var(--mist)}
-.chip svg{width:12px;height:12px}
-.chip.relayed{color:var(--amber)}.chip.delivered{color:var(--done)}
-.strip{display:flex;flex-wrap:wrap;align-items:center;row-gap:12px;min-height:32px}
-.strip i{width:12px;height:12px;border-radius:50%;background:var(--amber);flex:none}
-.strip i.end{background:none;border:2px solid var(--amber)}
-.strip i.end.done{background:var(--done);border-color:var(--done)}
-.strip b{width:24px;height:2px;background:var(--line)}.strip b.on{background:var(--ember)}
-#route{font-size:14px;margin-top:8px}
-dl{display:grid;grid-template-columns:1fr auto;gap:10px 16px;margin:20px 0 0;padding-top:20px;border-top:1px solid var(--line)}
-dt{color:var(--mist)}dd{margin:0;font:600 16px/1.5 Sora,sans-serif;text-align:right}
-.note{margin-top:24px;font-size:14px}
-@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}canvas{height:360px}.wrap{padding:16px}.sub{display:none}}
+select{min-height:48px;max-width:100%;padding:0 22px 0 0;border:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23FFB454' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right center;color:var(--ivory);font:inherit;appearance:none;cursor:pointer;field-sizing:content;text-overflow:ellipsis}
+option{background:var(--ink)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:4px;border-radius:4px}
+#story{align-self:start;padding-top:28px;width:min(400px,100%)}
+h1{margin:0;font:600 clamp(34px,4.4vw,60px)/1.04 Sora,sans-serif;letter-spacing:-.04em;text-wrap:balance}
+#state{display:flex;align-items:center;gap:10px;margin:18px 0 0;font-weight:600;color:var(--mist)}
+#state svg{width:14px;height:14px;flex:none}
+#state.relayed{color:var(--amber)}#state.delivered{color:var(--done)}
+#detail{margin:4px 0 0;color:var(--mist)}
+#compare{align-self:start;padding-top:36px;width:300px}
+#compare p{margin:0 0 16px;color:var(--mist);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:400;color:var(--mist);text-align:right;padding:0 0 4px}
+th:first-child,td:first-child{text-align:left}
+td{padding:0;text-align:right;font:600 14px Sora,sans-serif;color:var(--mist);font-variant-numeric:tabular-nums}
+td button{width:100%;min-height:48px;padding:0;border:0;background:none;color:var(--mist);font:400 14px Inter,sans-serif;text-align:left;cursor:pointer}
+td button:hover{color:var(--ivory)}
+tr.on td,tr.on button{color:var(--ivory)}
+tr.on button{font-weight:600}
+tr.on button::before{content:"";display:inline-block;width:14px;height:3px;margin-right:8px;border-radius:2px;background:var(--amber);vertical-align:middle}
+footer{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;gap:0 28px;align-items:center}
+#play{width:64px;height:64px;border:0;border-radius:50%;background:var(--amber);color:var(--obsidian);cursor:pointer;display:grid;place-items:center}
+#play svg{width:24px;height:24px}
+#journey{position:relative;height:76px}
+#journey input{position:absolute;inset:14px 0 auto;width:100%;height:48px;margin:0;opacity:0;cursor:pointer;z-index:2}
+#journey:focus-within::after{content:"";position:absolute;inset:8px -10px 0;border:2px solid var(--amber);border-radius:12px;opacity:0}
+#journey:has(input:focus-visible)::after{opacity:1}
+.rail,.run{position:absolute;left:0;top:37px;height:2px;border-radius:2px;background:var(--line);width:100%}
+.run{background:linear-gradient(90deg,#FFC46B,var(--ember));height:4px;top:36px;width:0}
+.tick{position:absolute;top:32px;width:1px;height:12px;background:var(--mist);opacity:.35}
+.stop{position:absolute;top:31px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--obsidian);border:2px solid var(--mist)}
+.stop.hit{background:var(--amber);border-color:var(--amber)}
+.stop.goal{border-color:var(--amber)}.stop.goal.hit{background:var(--done);border-color:var(--done)}
+.name{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap;font-size:14px;color:var(--mist)}
+.name.first{transform:none}.name.hit{color:var(--ivory)}
+#head{position:absolute;top:28px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--ivory);box-shadow:0 0 18px var(--ember)}
+#foot{grid-column:2;display:flex;flex-wrap:wrap;gap:4px 24px;color:var(--mist);font-size:14px}
+#clock{color:var(--ivory);font:600 14px/1.5 Sora,sans-serif;font-variant-numeric:tabular-nums}
+@media(max-width:900px){
+ #app{display:flex;flex-direction:column;padding:16px 20px 32px}
+ canvas{position:static;height:34vh;min-height:250px;flex:none;margin:0 -20px;width:calc(100% + 40px)}
+ .brand{width:100%}#story{padding-top:12px;min-height:178px}h1{font-size:36px}
+ footer{gap:0 20px}#play{width:56px;height:56px}#compare{order:9;width:100%;padding-top:32px}
+}
 @media(prefers-reduced-motion:reduce){#outer{animation:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
+<canvas id="c" role="img" aria-label="Map of phones. Light spreads from every phone that holds a copy of the message."></canvas>
+<div id="app">
 <header>
-<svg viewBox="0 0 120 120" role="img" aria-label="Veha">
+<div class="brand"><svg viewBox="0 0 120 120" role="img" aria-label="Veha">
 <defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="20" y1="0" x2="92" y2="0"><stop offset="0" stop-color="#F4F0E8"/><stop offset=".5" stop-color="#F4F0E8"/><stop offset=".62" stop-color="#FFC46B"/><stop offset="1" stop-color="#FF8A3D"/></linearGradient></defs>
 <circle id="outer" cx="92" cy="32" r="23" fill="none" stroke="#FFB454" stroke-opacity=".25" stroke-width="2.5"/>
 <circle cx="92" cy="32" r="16" fill="none" stroke="#FFB454" stroke-opacity=".5" stroke-width="2.5"/>
 <polyline points="20,32 56,92 92,32" fill="none" stroke="url(#g)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="20" cy="32" r="10" fill="#F4F0E8"/><circle cx="56" cy="92" r="12" fill="#F4F0E8"/><circle cx="56" cy="92" r="4.5" fill="#12141B"/><circle cx="92" cy="32" r="10" fill="#FF9F45"/>
-</svg>
-<span class="word">veha</span><span class="sub">Network replay</span>
+</svg><span class="word">veha</span></div>
+<select id="scenario" aria-label="Scenario"></select>
+<select id="message" aria-label="Message to follow"></select>
 </header>
-
-<div class="pick">
-<label>Scenario<select id="scenario"></select></label>
-<label>Routing<select id="method"></select></label>
-<label>Message to follow<select id="message"></select></label>
-</div>
-
-<main class="grid">
-<section class="card stage">
-<div class="head"><h1 id="title"></h1><p id="about"></p></div>
-<canvas id="c" role="img" aria-label="Map of phones and the route of the followed message"></canvas>
-<div class="play"><button id="play">Play</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position in the replay"><span id="clock"></span></div>
-</section>
-<aside class="card">
-<h2 id="to"></h2>
-<div class="chip" id="chip" role="status"></div>
-<div class="strip" id="strip" aria-hidden="true"></div>
-<p id="route"></p>
-<dl>
-<dt>Phones holding a copy</dt><dd id="holding"></dd>
-<dt>Delivery time</dt><dd id="took"></dd>
-<dt>Sender got receipt</dt><dd id="receipt"></dd>
-</dl>
-<dl>
-<dt>All messages delivered</dt><dd id="ratio"></dd>
-<dt>Average delivery time</dt><dd id="avg"></dd>
-<dt>Copies sent per message</dt><dd id="copies"></dd>
-<dt>Duplicates shown</dt><dd id="dups"></dd>
-</dl>
-</aside>
-</main>
-<p class="note">Quiet stretches are shortened and hops are slowed down so you can see them. The clock shows simulated time. Radio timing is assumed, not measured on phones. On a real phone the sender sees only its own handoff until the receipt returns.</p>
+<section id="story"><h1 id="line" aria-live="polite"></h1><p id="state"></p><p id="detail"></p></section>
+<section id="compare"><p id="about"></p><table><thead><tr><th>Routing</th><th>Arrived</th><th>Copies</th></tr></thead><tbody id="methods"></tbody></table></section>
+<footer>
+<button id="play"></button>
+<div id="journey"><div class="rail"></div><div class="run" id="run"></div><div id="stops"></div><div id="head"></div><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position in the journey"></div>
+<div id="foot"><span id="clock"></span><span>Simulated, with assumed radio timing. Waiting is shortened and hops are slowed.</span></div>
+</footer>
 </div>
 <script>
 const RUNS=/*DATA*/[];
-const $=id=>document.getElementById(id), C={slate:'#181B24',line:'#262A36',ivory:'#F4F0E8',mist:'#9AA0B2',amber:'#FFB454',ember:'#FF8A3D',done:'#7EE2B8',ink:'#12141B'};
-const NAMES={epidemic:'Epidemic','spray-8':'Spray-and-wait, 8 copies','spray-32':'Spray-and-wait, 32 copies'};
-const calm=matchMedia('(prefers-reduced-motion: reduce)');
+const $=id=>document.getElementById(id),C={line:'#262A36',ivory:'#F4F0E8',mist:'#9AA0B2',amber:'#FFB454',ember:'#FF8A3D',done:'#7EE2B8',ground:'#0B0C10'};
+const NAMES={epidemic:'Epidemic','spray-8':'Spray, 8 copies','spray-32':'Spray, 32 copies'};
+const calm=matchMedia('(prefers-reduced-motion: reduce)'),small=matchMedia('(max-width: 900px)');
 const cv=$('c'),x=cv.getContext('2d');
-let run,msg,view,pos=0,playing=false,last=0,raf=0;
+let run,msg,view,method='epidemic',pos=0,playing=false,last=0,raf=0;
 
 const dur=ms=>ms==null?'none':ms<60000?(ms/1000).toFixed(1)+' s':ms<3.6e6?(ms/60000).toFixed(1)+' min':(ms/3.6e6).toFixed(1)+' h';
 const clock=ms=>{const s=Math.floor(ms/1000);return[s/3600|0,(s/60|0)%60,s%60].map(v=>String(v).padStart(2,'0')).join(':')};
@@ -127,84 +122,111 @@ function prepare(){
   view.toPlay=t=>{let i=segs.findIndex(s=>s.t>=t);if(i<=0)return segs[i<0?segs.length-1:0].p;const a=segs[i-1],b=segs[i];return a.p+(b.p-a.p)*(t-a.t)/(b.t-a.t||1)};
 }
 
-function draw(now){
-  const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;
-  if(cv.width!==Math.round(r.width*dpr)||cv.height!==Math.round(r.height*dpr)){cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr)}
+
+// The part of the canvas that no text covers.
+function area(w,h,shape){
+  if(small.matches)return[34,44,w-68,h-88];
+  const top=$('story').getBoundingClientRect(),foot=document.querySelector('footer').getBoundingClientRect().top;
+  if(shape>1.7){const y=top.top+230;return[100,y,w-200,Math.max(120,foot-y-60)]}
+  return[430,96,w-800,foot-96-50];
+}
+
+function draw(){
+  const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1,W=Math.round(r.width*dpr),H=Math.round(r.height*dpr);
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
   x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,r.width,r.height);
   const t=view.toSim(pos),pts=run.phones.flatMap(p=>p.path),xs=pts.map(p=>p[1]),ys=pts.map(p=>p[2]);
-  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),pad=54;
-  const k=Math.min((r.width-2*pad)/(x1-x0||1),(r.height-2*pad)/(y1-y0||1),5);
-  const at=run.phones.map(p=>{const[a,b]=place(p,t);return[r.width/2+(a-(x0+x1)/2)*k,r.height/2+(b-(y0+y1)/2)*k]});
-  const dense=run.phones.length>25,R=dense?6:10;
-  const line=(a,b,c,w)=>{x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(...at[a]);x.lineTo(...at[b]);x.stroke()};
-  const ring=(p,rad,c,w)=>{x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.arc(p[0],p[1],rad,0,7);x.stroke()};
-  const dot=(p,rad,c)=>{x.fillStyle=c;x.beginPath();x.arc(p[0],p[1],rad,0,7);x.fill()};
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const[ax,ay,aw,ah]=area(r.width,r.height,(x1-x0)/(y1-y0||1)),k=Math.min(aw/(x1-x0||1),ah/(y1-y0||1),6);
+  const at=run.phones.map(p=>{const[a,b]=place(p,t);return[ax+aw/2+(a-(x0+x1)/2)*k,ay+ah/2+(b-(y0+y1)/2)*k]});
+  const crowd=run.phones.length>25,R=crowd?3.5:5,past=view.hops.filter(h=>h[1]<=t),live=view.hops.filter(h=>h[0]<t&&h[1]>t);
+  const got=new Map([[msg.from,t>=msg.at?view.toPlay(msg.at):null]]);past.forEach(h=>got.set(h[3],view.toPlay(h[1])));
+  if(t<msg.at)got.delete(msg.from);
+  const dot=(p,q,c)=>{x.fillStyle=c;x.beginPath();x.arc(p[0],p[1],q,0,7);x.fill()};
+  const ring=(p,q,c,w)=>{x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.arc(p[0],p[1],q,0,7);x.stroke()};
+  const seg=(a,b,c,w)=>{x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke()};
+  const mid=(h,f)=>{const a=at[h[2]],b=at[h[3]];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]};
   x.lineCap='round';
-  if(!dense){x.setLineDash([3,7]);[70,140,210].forEach(q=>ring(at[msg.from],q,C.line,1));x.setLineDash([])}
-  x.globalAlpha=run.links.length>400?.3:1;
-  for(const l of run.links)if(l[2]<=t&&l[3]>=t)line(l[0],l[1],C.line,1.5);
-  x.globalAlpha=1;
-  const past=view.hops.filter(h=>h[1]<=t),live=view.hops.filter(h=>h[0]<t&&h[1]>t);
-  x.globalAlpha=.28;past.forEach(h=>view.win.has(h)||line(h[2],h[3],C.amber,1.5));x.globalAlpha=1;
-  const hot=(h,f)=>{const a=at[h[2]],b=at[h[3]],e=[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f],g=x.createLinearGradient(...a,...b);
-    g.addColorStop(0,'#FFC46B');g.addColorStop(1,C.ember);x.strokeStyle=g;x.lineWidth=3.5;x.beginPath();x.moveTo(...a);x.lineTo(...e);x.stroke();return e};
+
+  // Light: each holder glows, so you see the message spread. Kept local so a crowd stays dark.
+  x.globalCompositeOperation='lighter';
+  const glow=crowd?.13:.24/(1+got.size/14),reach=Math.min(run.range*k,crowd?(small.matches?26:54):small.matches?70:170);
+  for(const[i,since]of got){const age=calm.matches?1:Math.min(1,(pos-since)/700),q=reach*(.35+.65*(1-(1-age)**3)),g=x.createRadialGradient(...at[i],0,...at[i],q);
+    const rgb=i===msg.to?'126,226,184':'255,150,70';g.addColorStop(0,`rgba(${rgb},${glow*age*(isOn(run.phones[i],t)?1:.25)})`);g.addColorStop(1,`rgba(${rgb},0)`);dot(at[i],q,g)}
+  x.globalCompositeOperation='source-over';
+
+  x.globalAlpha=run.links.length>400?.25:crowd?.6:1;
+  for(const l of run.links)if(l[2]<=t&&l[3]>=t)seg(at[l[0]],at[l[1]],C.line,1);
+  x.globalAlpha=.3;past.forEach(h=>view.win.has(h)||seg(at[h[2]],at[h[3]],C.amber,1));x.globalAlpha=1;
+  const hot=(h,f)=>{const a=at[h[2]],b=at[h[3]],g=x.createLinearGradient(...a,...b);g.addColorStop(0,'#FFC46B');g.addColorStop(1,C.ember);seg(a,mid(h,f),g,4)};
   past.forEach(h=>view.win.has(h)&&hot(h,1));
-  const has=new Set([msg.from,...past.map(h=>h[3])]);
-  run.phones.forEach((p,i)=>{const on=isOn(p,t);x.globalAlpha=on?1:.35;
-    const arrived=i===msg.from?null:past.find(h=>h[3]===i),age=arrived?pos-view.toPlay(arrived[1]):1e9;
-    if(age<500&&!calm.matches){x.globalAlpha=(1-age/500)*.35;dot(at[i],R+14,C.amber);x.globalAlpha=1}
-    if(i===msg.from)dot(at[i],R+4,t>=msg.at?C.amber:C.mist);
-    else{dot(at[i],R,C.slate);ring(at[i],R,has.has(i)?C.amber:C.mist,has.has(i)?2.5:1.5);if(has.has(i))dot(at[i],R*.4,C.amber)}
-    if(i===msg.to){const ok=msg.done!=null&&t>=msg.done,beat=ok||calm.matches||!playing?0:Math.sin(now/510)*2.5;
-      if(ok)dot(at[i],R,C.done);ring(at[i],R+7+beat,ok?C.done:C.amber,2.5)}
-    x.globalAlpha=on?1:.6;
-    const key=i===msg.from||i===msg.to;
-    if(!dense||key){x.font=(key?'600 ':'400 ')+'13px Inter';x.textAlign='center';const s=i===msg.from?p.name+' (sender)':i===msg.to?p.name+' (recipient)':p.name+(on?'':' (off)');
-      const w=x.measureText(s).width/2+5,tx=Math.min(r.width-w,Math.max(w,at[i][0])),ty=key?at[i][1]-R-17:at[i][1]+R+20;
-      if(dense){x.fillStyle=C.ink;x.fillRect(tx-w,ty-13,2*w,18)}x.fillStyle=key?C.ivory:C.mist;x.fillText(s,tx,ty)}
+
+  run.phones.forEach((p,i)=>{const on=isOn(p,t),key=i===msg.from||i===msg.to,has=got.has(i);
+    x.globalAlpha=on?1:.4;
+    if(key){dot(at[i],R+5,C.ground);if(has)dot(at[i],R+5,i===msg.to?C.done:C.ivory);else ring(at[i],R+5,C.amber,2.5)}
+    else if(has)dot(at[i],R+1,C.amber);
+    else{dot(at[i],R,C.ground);ring(at[i],R,C.mist,1.5)}
+    const onRoute=view.route.some(h=>h[1]<=t&&h[3]===i);
+    const near=small.matches&&!key&&[msg.from,msg.to].some(j=>Math.hypot(at[j][0]-at[i][0],at[j][1]-at[i][1])<44);
+    if((key||onRoute||!(crowd||small.matches&&run.phones.length>6))&&!near){x.globalAlpha=on?1:.65;x.font=(key?'600 15px Sora':'400 13px Inter');x.textAlign='center';
+      const s=p.name+(on?'':', off'),w=x.measureText(s).width/2+6,tx=Math.min(r.width-w,Math.max(w,at[i][0])),ty=at[i][1]+(key?-R-17:R+20);
+      x.lineWidth=5;x.lineJoin='round';x.strokeStyle=C.ground;x.strokeText(s,tx,ty);x.fillStyle=key||onRoute?C.ivory:C.mist;x.fillText(s,tx,ty)}
     x.globalAlpha=1});
-  live.forEach(h=>{const f=(t-h[0])/(h[1]-h[0]),w=view.win.has(h);if(calm.matches){line(h[2],h[3],C.amber,w?3.5:1.5);return}
-    let e;if(w)e=hot(h,f);else{const a=at[h[2]],b=at[h[3]];e=[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]}
-    if(w){x.shadowColor=C.ember;x.shadowBlur=18}dot(e,w?6:3,'#FFC46B');x.shadowBlur=0});
-  panel(t,past,has);
+
+  for(const h of live){const f=(t-h[0])/(h[1]-h[0]),win=view.win.has(h);
+    if(calm.matches){seg(at[h[2]],at[h[3]],C.amber,win?4:1);continue}
+    if(win){hot(h,f);x.shadowColor=C.ember;x.shadowBlur=24;dot(mid(h,f),7,C.ivory);x.shadowBlur=0}else dot(mid(h,f),2.5,C.amber)}
+  tell(t,past,got.size);
 }
 
-let shown='';
-function panel(t,past,has){
-  $('clock').textContent=clock(t);$('seek').value=Math.round(pos/view.total*1000);$('seek').setAttribute('aria-valuetext','Simulated time '+clock(t));
-  const ok=msg.done!=null&&t>=msg.done,depth=ok?msg.hops:Math.max(0,...past.map(h=>h[6])),step=view.route.filter(h=>h[1]<=t).length;
-  const over=pos>=view.total&&msg.done==null,sig=[run.scenario,run.method,msg.i,ok,depth,step,has.size,over].join();
-  if(sig===shown)return;shown=sig;
-  const state=ok?'delivered':depth?'relayed':'queued';
-  const icon={queued:'<circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/>',relayed:'<circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 1.5a4.5 4.5 0 0 0 0 9z" fill="currentColor"/>',delivered:'<circle cx="6" cy="6" r="5.5" fill="currentColor"/>'}[state];
-  $('chip').className='chip '+state;
-  $('chip').innerHTML='<svg viewBox="0 0 12 12">'+icon+'</svg>'+(ok?'Delivered, '+plural(depth):depth?'Relayed, '+plural(depth)+(over?', never arrived':''):'Queued');
-  const total=msg.done!=null?view.route.length:depth+1;let s='<i></i>';
-  for(let i=1;i<=total;i++){const on=msg.done!=null?i<=step:i<=depth,end=i===total;s+='<b class="'+(on?'on':'')+'"></b>'+(end?'<i class="end'+(ok?' done':'')+'"></i>':on?'<i></i>':'<i class="end"></i>')}
-  $('strip').innerHTML=s;
-  const n=i=>run.phones[i].name;
-  $('route').textContent=msg.done!=null?[n(msg.from),...view.route.slice(0,step).map(h=>n(h[3]))].join(' to '):over?'No copy met the recipient before this run ended.':n(msg.from);
-  $('holding').textContent=has.size;$('took').textContent=ok?dur(msg.done-msg.at):'waiting';$('receipt').textContent=ok?(msg.confirmed!=null?dur(msg.confirmed-msg.at):'not yet'):'waiting';
+const ICON={queued:'<circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/>',relayed:'<circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 1.5a5.5 5.5 0 0 0 0 11z" fill="currentColor"/>',delivered:'<circle cx="7" cy="7" r="6.5" fill="currentColor"/>'};
+let told='';
+function tell(t,past,holding){
+  const f=pos/view.total;$('clock').textContent=clock(t);$('seek').value=Math.round(f*1000);$('run').style.width=$('head').style.left=f*100+'%';
+  const name=i=>run.phones[i].name,to=name(msg.to),ok=msg.done!=null&&t>=msg.done,step=view.route.filter(h=>h[1]<=t),over=pos>=view.total&&msg.done==null;
+  const depth=ok?msg.hops:Math.max(0,...past.map(h=>h[6])),sig=[run.scenario,method,msg.i,ok,step.length,depth,holding,over,t>=msg.at].join();
+  if(sig===told)return;told=sig;
+  const head=ok?`${to} has it`:over?`It never reached ${to}`:step.length?`${name(step[step.length-1][3])} is carrying it`:depth?`${holding} phones carry it`:`${name(msg.from)} writes to ${to}`;
+  if($('line').textContent!==head)$('line').textContent=head;
+  const state=ok?'delivered':depth?'relayed':'queued';$('state').className=state;
+  $('state').innerHTML=`<svg viewBox="0 0 14 14" aria-hidden="true">${ICON[state]}</svg>`+(ok?`Delivered, ${plural(depth)}`:depth?`Relayed, ${plural(depth)}`:'Queued');
+  $('detail').textContent=ok?`Took ${dur(msg.done-msg.at)}. `+(msg.confirmed!=null?`${name(msg.from)} got the receipt after ${dur(msg.confirmed-msg.at)}.`:`No receipt got back to ${name(msg.from)}.`):over?`${holding} phones held a copy when the run ended.`:depth?`${holding} phones hold a copy.`:'';
+  document.querySelectorAll('.stop,.name').forEach(e=>e.classList.toggle('hit',+e.dataset.t<=t));
 }
 
-function frame(now){raf=0;if(playing){pos=Math.min(view.total,pos+Math.min(64,now-last));if(pos>=view.total)play(false)}last=now;draw(now);if(playing)raf=requestAnimationFrame(frame)}
+function stops(){
+  const box=$('stops');box.replaceChildren();const width=$('journey').clientWidth,add=(c,f,t,text)=>{const e=document.createElement('div');e.className=c;e.style.left=f*100+'%';e.dataset.t=t;if(text)e.textContent=text;box.append(e)};
+  const frac=t=>view.toPlay(t)/view.total;
+  view.hops.forEach(h=>view.win.has(h)||add('tick',frac(h[1]),h[1]));
+  const list=[{t:msg.at,i:msg.from},...view.route.map(h=>({t:h[1],i:h[3]}))].map(s=>({...s,f:frac(s.t),n:run.phones[s.i].name}));
+  const wide=s=>s.n.length*4.5+8,goal=msg.done!=null?list[list.length-1]:null;let edge=-1e9;
+  list.forEach(s=>{add('stop'+(s===goal?' goal':''),s.f,s.t);const px=s.f*width;
+    if(s===goal||(px-wide(s)>edge&&(!goal||px+wide(s)<goal.f*width-wide(goal)))){add('name',s.f,s.t,s.n);edge=px+wide(s)}});
+}
+
+function frame(now){raf=0;if(playing){pos=Math.min(view.total,pos+Math.min(64,now-last));if(pos>=view.total)play(false)}last=now;draw();if(playing&&!raf)raf=requestAnimationFrame(frame)}
 function paint(){if(!raf)raf=requestAnimationFrame(frame)}
-function play(on){if(on&&pos>=view.total)pos=0;playing=on;last=performance.now();$('play').textContent=on?'Pause':pos>=view.total?'Replay':'Play';paint()}
-function fill(sel,opts){sel.replaceChildren(...opts.map(([v,l])=>new Option(l,v)))}
+function play(on){if(on&&pos>=view.total)pos=0;playing=on;last=performance.now();const end=pos>=view.total;
+  $('play').setAttribute('aria-label',on?'Pause':end?'Play again':'Play');
+  $('play').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(on?'<path d="M8 5v14M16 5v14"/>':end?'<path d="M5 12a7 7 0 1 0 2.5-5.4M7 2v5h5"/>':'<path d="M8 5l11 7-11 7z" fill="currentColor"/>')+'</svg>';paint()}
+const fill=(sel,opts)=>sel.replaceChildren(...opts.map(([v,l])=>new Option(l,v)));
 function choose(){
-  const old=$('message').value;run=RUNS.find(r=>r.scenario===$('scenario').value&&r.method===$('method').value);
+  const old=$('message').value,all=RUNS.filter(r=>r.scenario===$('scenario').value);run=all.find(r=>r.method===method);
   run.messages.forEach((m,i)=>m.i=i);
-  fill($('message'),run.messages.map((m,i)=>[i,`${i+1}: ${run.phones[m.from].name} to ${run.phones[m.to].name}${m.done==null?', not delivered':', '+plural(m.hops)}`]));
+  fill($('message'),run.messages.map((m,i)=>[i,`${run.phones[m.from].name} to ${run.phones[m.to].name}${m.done==null?', lost':''}`]));
   if(old!==''&&run.messages[old])$('message').value=old;
-  $('title').textContent=run.title;$('about').textContent=run.about;
-  $('ratio').textContent=(run.ratio*100).toFixed(0)+'%';$('avg').textContent=dur(run.avg);$('copies').textContent=run.copies.toFixed(1);$('dups').textContent=run.duplicates;
+  $('about').textContent=run.about;
+  $('methods').replaceChildren(...all.map(r=>{const tr=document.createElement('tr'),on=r.method===method;tr.className=on?'on':'';
+    tr.innerHTML=`<td><button aria-pressed="${on}">${NAMES[r.method]||r.method}</button></td><td>${Math.round(r.ratio*100)}%</td><td>${r.copies.toFixed(1)}</td>`;
+    tr.querySelector('button').onclick=()=>{method=r.method;choose();$('methods').querySelector('[aria-pressed=true]').focus()};return tr}));
   follow()}
-function follow(){msg=run.messages[$('message').value];$('to').textContent='Message to '+run.phones[msg.to].name;pos=0;prepare();play(!calm.matches)}
-fill($('scenario'),[...new Map(RUNS.map(r=>[r.scenario,r.title]))]);fill($('method'),[...new Set(RUNS.map(r=>r.method))].map(m=>[m,NAMES[m]||m]));
-$('scenario').onchange=()=>{$('message').value='';choose()};$('method').onchange=choose;$('message').onchange=follow;
+function follow(){msg=run.messages[$('message').value];pos=0;prepare();stops();play(!calm.matches)}
+function layout(){small.matches?$('story').after(cv):document.body.prepend(cv);if(view)stops();paint()}
+fill($('scenario'),[...new Map(RUNS.map(r=>[r.scenario,r.title]))]);if(RUNS.some(r=>r.scenario==='bridge'))$('scenario').value='bridge';
+$('scenario').onchange=()=>{$('message').value='';choose()};$('message').onchange=follow;
 $('play').onclick=()=>play(!playing);$('seek').oninput=e=>{pos=e.target.value/1000*view.total;play(false)};
-addEventListener('resize',paint);document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)play(false)});
-document.fonts.ready.then(paint);choose();
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)play(false)});
+choose();layout();addEventListener('resize',layout);document.fonts.ready.then(paint);
 </script>
 </body>
 </html>
