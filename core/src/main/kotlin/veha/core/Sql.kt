@@ -39,6 +39,7 @@ object RelaySql {
     const val OFFERABLE = "SELECT * FROM relay_store WHERE expires_at > :now ORDER BY received_at, rowid"
     const val WAITING = "SELECT * FROM relay_store WHERE for_me = 1 ORDER BY received_at, rowid"
     const val MARK_OPENED = "UPDATE relay_store SET for_me = 0 WHERE digest = :digest"
+    const val REPLACE_ENVELOPE = "UPDATE relay_store SET envelope = :envelope WHERE digest = :digest"
     const val HANDOFF = "UPDATE relay_store SET handoffs = handoffs + 1, copies = MAX(1, copies - :given) WHERE digest = :digest"
     const val HANDOFFS = "SELECT COALESCE(MAX(handoffs), 0) FROM relay_store WHERE message_id = :messageId AND mine = 1"
     const val DELETE_MINE = "DELETE FROM relay_store WHERE message_id = :messageId AND mine = 1"

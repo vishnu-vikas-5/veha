@@ -44,6 +44,10 @@ class StoreTest {
                 s.recordHandoff(i.digest, 99); assertEquals(1, s.get(i.digest)!!.copies)
                 s.deleteMine(i.envelope.id); assertNull(s.get(i.digest))
             },
+            "hop count replacement" to { s ->
+                val i = item(); s.insert(i); s.replaceEnvelope(i.digest, i.envelope.withHopCount(5))
+                assertEquals(5, s.get(i.digest)!!.envelope.hopCount); assertEquals(8, s.get(i.digest)!!.copies)
+            },
             "eviction order" to { s ->
                 val heavy = Identity.create(crypto); val light = Identity.create(crypto)
                 val lightOld = item(light, t); val h1 = item(heavy, t + 1); val h2 = item(heavy, t + 2)

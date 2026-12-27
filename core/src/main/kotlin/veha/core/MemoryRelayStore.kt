@@ -15,6 +15,7 @@ class MemoryRelayStore : RelayStore {
     override fun offerable(now: Long) = items.values.filter { it.envelope.expiresAt > now }.sortedBy { it.receivedAt }
     override fun waitingForMe() = items.values.filter { it.forMe }.sortedBy { it.receivedAt }
     override fun markOpened(digest: Id16) = update(digest) { copy(it, forMe = false) }
+    override fun replaceEnvelope(digest: Id16, envelope: Envelope) = update(digest) { copy(it, envelope = envelope) }
     override fun recordHandoff(digest: Id16, copiesGiven: Int) =
         update(digest) { copy(it, copies = maxOf(1, it.copies - copiesGiven), handoffs = it.handoffs + 1) }
     override fun handoffs(messageId: Id16) =
@@ -52,6 +53,6 @@ class MemoryRelayStore : RelayStore {
     }
 
     private fun update(digest: Id16, change: (Carried) -> Carried) { items.computeIfPresent(digest) { _, v -> change(v) } }
-    private fun copy(c: Carried, forMe: Boolean = c.forMe, copies: Int = c.copies, handoffs: Int = c.handoffs) =
-        Carried(c.digest, c.envelope, c.receivedAt, c.mine, forMe, copies, handoffs, c.size)
+    private fun copy(c: Carried, forMe: Boolean = c.forMe, copies: Int = c.copies, handoffs: Int = c.handoffs, envelope: Envelope = c.envelope) =
+        Carried(c.digest, envelope, c.receivedAt, c.mine, forMe, copies, handoffs, c.size)
 }

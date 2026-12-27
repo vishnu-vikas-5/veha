@@ -75,6 +75,9 @@ class SqliteRelayStore(path: String = ":memory:") : RelayStore, AutoCloseable {
     override fun offerable(now: Long) = db.query(RelaySql.OFFERABLE, "now" to now, map = ::carried)
     override fun waitingForMe() = db.query(RelaySql.WAITING, map = ::carried)
     override fun markOpened(digest: Id16) { db.update(RelaySql.MARK_OPENED, "digest" to digest.bytes) }
+    override fun replaceEnvelope(digest: Id16, envelope: Envelope) {
+        db.update(RelaySql.REPLACE_ENVELOPE, "digest" to digest.bytes, "envelope" to envelope.encode())
+    }
     override fun recordHandoff(digest: Id16, copiesGiven: Int) {
         db.update(RelaySql.HANDOFF, "digest" to digest.bytes, "given" to copiesGiven)
     }

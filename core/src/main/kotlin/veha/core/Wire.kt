@@ -5,7 +5,7 @@ import java.nio.ByteBuffer
 
 /** What two connected phones say to each other. Every frame fits one Nearby BYTES payload. */
 sealed interface Frame {
-    class Offer(val digest: Id16, val id: Id16, val tag: Id16, val spare: Boolean)
+    class Offer(val digest: Id16, val id: Id16, val tag: Id16, val spare: Boolean, val hops: Int)
 
     /** "I hold these." [Offer.spare] is false when only the recipient may take it. */
     class Summary(val offers: List<Offer>) : Frame
@@ -18,12 +18,12 @@ sealed interface Frame {
 
 object Wire {
     const val MAX_FRAME = 32_000
-    private const val OFFER = 49
+    private const val OFFER = 50
     private const val WANT = 17
 
     fun summaries(offers: List<Frame.Offer>) = offers.chunked((MAX_FRAME - 1) / OFFER).map { part ->
         ByteBuffer.allocate(1 + part.size * OFFER).put(1).apply {
-            part.forEach { put(it.digest.bytes).put(it.id.bytes).put(it.tag.bytes).put(if (it.spare) 1 else 0) }
+            part.forEach { put(it.digest.bytes).put(it.id.bytes).put(it.tag.bytes).put(if (it.spare) 1 else 0).put(it.hops.toByte()) }
         }.array()
     }
 
@@ -57,7 +57,7 @@ object Wire {
         if (bytes.isEmpty() || bytes.size > MAX_FRAME) throw MalformedException("frame size")
         val b = ByteBuffer.wrap(bytes)
         when (b.get().toInt()) {
-            1 -> Frame.Summary(b.list { Frame.Offer(Id16(take(16)), Id16(take(16)), Id16(take(16)), flag()) })
+            1 -> Frame.Summary(b.list { Frame.Offer(Id16(take(16)), Id16(take(16)), Id16(take(16)), flag(), hops()) })
             2 -> Frame.Request(b.list { Frame.Want(Id16(take(16)), flag()) })
             3 -> Frame.Transfer(b.list {
                 val copies = getShort().toInt()
@@ -75,6 +75,10 @@ object Wire {
         val out = mutableListOf<T>()
         while (hasRemaining()) out += read()
         return out
+    }
+
+    private fun ByteBuffer.hops() = get().toInt().also {
+        if (it !in 0..Envelope.HOP_CEILING) throw MalformedException("hops")
     }
 
     private fun ByteBuffer.flag() = when (get().toInt()) {

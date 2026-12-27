@@ -26,6 +26,12 @@ Not signed, because every relay changes it: the hop count. Remaining TTL is
 `hop limit - hop count`. A malicious relay can lower the hop count. The signed
 expiry and the dedupe cache still bound the spread.
 
+A copy can use up its hops on a long route, and dedupe would then block one that
+came a shorter way. The simulator showed this losing messages, so summaries carry the
+hop count and a phone holding a worn-out copy adopts a neighbour's lower count. The
+hop total shown on delivery is therefore the best known route, not a proof of the
+exact path.
+
 **Dedupe uses a digest, not the message ID.** The digest is BLAKE2b-128 over the
 signed bytes. With the bare ID, a malicious relay could publish a different
 envelope under the same ID and make other phones ignore the real one. The user's

@@ -63,6 +63,31 @@ class RelayTest {
         p[0].say(p[4], "four hops")
         assertEquals(0, p[4].inbox(p[0]).size)
         assertEquals(1, p[3].seen.accepted)
+        assertTrue(p[4].seen.rejections.isEmpty(), "the last relay must not even offer it")
+    }
+
+    @Test fun `a relay that ignores the hop limit is refused`() {
+        val net = Net()
+        val a = net.phone("a"); val b = net.phone("b")
+        net.link(a, b)
+        val spent = Sealer(crypto).seal(a.identity, b.identity.public, Content.Text(net.now, "x"), Id16(crypto.randomBytes(16)), net.now, hour, 3)
+            .withHopCount(3)
+        val digest = spent.digest(crypto)
+        b.node.onFrame("a", Wire.summaries(listOf(Frame.Offer(digest, spent.id, spent.recipientTag, true, 2))).single())
+        b.node.onFrame("a", Wire.transfers(listOf(Frame.Item(1, spent))).single())
+        assertEquals(listOf(Rejection.HOP_LIMIT), b.seen.rejections)
+        assertEquals(0L, b.relay.totalBytes())
+    }
+
+    @Test fun `a worn-out copy recovers when a shorter route appears`() {
+        val (net, p) = line(5, NodeConfig(maxHops = 3))
+        net.chain(p)
+        p[0].say(p[4], "round the long way")
+        assertEquals(0, p[4].inbox(p[0]).size)
+        val before = p[3].seen.accepted
+        net.link(p[0], p[3])
+        assertEquals(1, p[4].inbox(p[0]).size)
+        assertEquals(before, p[3].seen.accepted - 1, "only the receipt was transferred to it, not the message again")
     }
 
     @Test fun `expired messages are dropped and the sender is told`() {

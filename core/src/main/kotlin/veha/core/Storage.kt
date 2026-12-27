@@ -32,6 +32,8 @@ interface RelayStore {
     /** Envelopes addressed to me that wait for an unlock. */
     fun waitingForMe(): List<Carried>
     fun markOpened(digest: Id16)
+    /** The same envelope with a new hop count. */
+    fun replaceEnvelope(digest: Id16, envelope: Envelope)
     fun recordHandoff(digest: Id16, copiesGiven: Int)
     fun handoffs(messageId: Id16): Int
     fun deleteMine(messageId: Id16)

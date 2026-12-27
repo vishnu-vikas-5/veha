@@ -199,13 +199,14 @@ class VehaNode(
     }
 
     private fun offer(c: Carried) =
-        Frame.Offer(c.digest, c.envelope.id, c.envelope.recipientTag, routing.hasSpare(c.copies))
+        Frame.Offer(c.digest, c.envelope.id, c.envelope.recipientTag, routing.hasSpare(c.copies), c.envelope.hopCount)
 
     private fun onSummary(peer: String, c: Connection, frame: Frame.Summary) {
         val now = clock()
         val wanted = mutableListOf<Id16>()
         for (o in frame.offers) {
             if (c.known.size < MAX_TRACKED) c.known += o.digest
+            shorten(o)
             if (relay.hasSeen(o.digest) || (refused[o.digest] ?: 0) > now) continue
             val forMe = match(o.id, o.tag) != null
             if (!forMe && !o.spare) continue
@@ -214,6 +215,17 @@ class VehaNode(
             wanted += o.digest
         }
         request(peer, c, wanted)
+    }
+
+    /**
+     * My copy may have wandered until it ran out of hops, and dedupe would then block a copy that
+     * came a shorter way. If a neighbour's count is lower, take the count without the download.
+     */
+    private fun shorten(o: Frame.Offer) {
+        val held = relay.get(o.digest) ?: return
+        if (held.envelope.ttl > 0 || o.hops + 1 >= held.envelope.hopCount) return
+        relay.replaceEnvelope(o.digest, held.envelope.withHopCount(o.hops + 1))
+        announce(checkNotNull(relay.get(o.digest)))
     }
 
     private fun request(peer: String, c: Connection, digests: List<Id16>) {
