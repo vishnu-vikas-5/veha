@@ -179,6 +179,7 @@ fun initial(name: String): String {
 fun Pill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, fill: Color = Veha.Cocoa, ink: Color = Veha.Cream, glyph: Glyph? = null, enabled: Boolean = true) =
     Row(
         modifier.heightIn(min = 52.dp).clip(CircleShape).background(if (enabled) fill else Veha.Line)
+            .then(if (fill == Veha.Card) Modifier.border(1.5.dp, Veha.Line, CircleShape) else Modifier)
             .clickable(enabled, role = Role.Button, onClick = onClick).padding(horizontal = 24.dp, vertical = 8.dp),
         Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), Alignment.CenterVertically,
     ) {

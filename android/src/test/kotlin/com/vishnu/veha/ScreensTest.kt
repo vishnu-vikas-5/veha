@@ -4,10 +4,12 @@ import android.app.Application
 import android.graphics.text.TextRunShaper
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.ViewRootForTest
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertHeightIsAtLeast
@@ -36,8 +38,8 @@ private const val SMALL = "w360dp-h640dp-xhdpi"
 private val NOW = System.currentTimeMillis()
 private const val HOUR = 3_600_000L
 private fun id(n: Int) = Id16(ByteArray(16) { n.toByte() })
-private val key = PublicIdentity(ByteArray(32), ByteArray(32))
-private fun person(id: String, name: String, state: ContactState = ContactState.VERIFIED) = Contact(id, name, key, state, NOW)
+private val keys = PublicIdentity(ByteArray(32), ByteArray(32))
+private fun person(id: String, name: String, state: ContactState = ContactState.VERIFIED) = Contact(id, name, keys, state, NOW)
 private fun message(n: Int, text: String, mine: Boolean, status: DeliveryStatus, hops: Int, ago: Long) =
     StoredMessage(id(n), "m", if (mine) Direction.OUT else Direction.IN, text, NOW - ago, NOW + HOUR, status, hops)
 
@@ -70,6 +72,11 @@ private fun Framed(tab: Tab? = null, still: Boolean = true, content: @Composable
 @Composable private fun Mesh(state: MeshState = five, m: StoredMessage? = talk.last(), to: String? = "a1") =
     Framed(Tab.MESH) { MeshScreen(state, m?.let { Followed("Meera", it, to) }, PowerMode.SAVER) {} }
 
+@Composable private fun Welcome() = Framed { WelcomeScreen({}, {}) }
+@Composable private fun Explain() = Framed { ExplainScreen(false, {}, {}) }
+@Composable private fun MyCode() = Framed { MyCodeScreen("Vishnu", "veha1:" + "Ab3_x9-Q".repeat(23), {}, {}) }
+@Composable private fun KeyWarning() = Framed { KeyWarningScreen("Meera", {}, {}, {}) }
+
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [36], qualifiers = PHONE, application = Application::class)
@@ -80,17 +87,17 @@ class ScreenshotTest {
     @Test fun chats() = shot("02-chats") { Chats() }
     @Test fun conversation() = shot("03-conversation") { Talk() }
     @Test fun mesh() = shot("04-mesh") { Mesh() }
-    @Test fun welcome() = shot("05-welcome") { Framed { WelcomeScreen({}, {}) } }
+    @Test fun welcome() = shot("05-welcome") { Welcome() }
     @Test fun name() = shot("06-name") { Framed { NameScreen(false, false, null, {}, {}) { _, _ -> } } }
-    @Test fun explain() = shot("07-permissions") { Framed { ExplainScreen(false, {}, {}) } }
+    @Test fun explain() = shot("07-permissions") { Explain() }
     @Test fun contacts() = shot("08-contacts") {
         Framed(Tab.CONTACTS) { ContactsScreen(listOf(person("m", "Meera"), person("a", "அம்மா", ContactState.UNVERIFIED), person("r", "Rahul", ContactState.KEY_CHANGED)), {}, {}, {}, {}) }
     }
-    @Test fun myCode() = shot("09-my-code") { Framed { MyCodeScreen("Vishnu", "veha1:" + "Ab3_x9-Q".repeat(23), {}, {}) } }
+    @Test fun myCode() = shot("09-my-code") { MyCode() }
     @Test fun verify() = shot("10-verify") {
         Framed { VerifyScreen(Verification(person("m", "Meera", ContactState.UNVERIFIED), (0 until 12).joinToString(" ") { "%05d".format(it * 7919 % 100000) }), {}, {}, {}) }
     }
-    @Test fun keyWarning() = shot("11-key-changed") { Framed { KeyWarningScreen("Meera", {}, {}, {}) } }
+    @Test fun keyWarning() = shot("11-key-changed") { KeyWarning() }
     @Test fun settings() = shot("12-settings") { Framed(Tab.SETTINGS) { SettingsScreen(Prefs(name = "Vishnu"), true, {}, {}, {}, {}, {}, {}) } }
     @Test fun log() = shot("13-security-log") {
         Framed { LogScreen(listOf(SecurityEvent(NOW, SecurityEventType.UNLOCK_FAILED, null), SecurityEvent(NOW - HOUR, SecurityEventType.CONTACT_VERIFIED, "m"),
@@ -146,6 +153,33 @@ class InterfaceTest {
             for ((ink, ground) in listOf(Dark to Cream, Dark to Card, Dark to Teal, Cocoa to Cream, Cocoa to Card, Cocoa to Line, Cream to Cocoa, Cream to Dark, Teal to Dark))
                 assertTrue("$ink on $ground is ${ratio(ink, ground)}", ratio(ink, ground) >= 4.5f)
         }
+    }
+
+    /** Share of cream (with its card and line tints), teal, cocoa and dark cocoa on screen. */
+    private fun mix(): List<Float> {
+        val view = (ui.onRoot().fetchSemanticsNode().root as ViewRootForTest).view
+        val bitmap = android.graphics.Bitmap.createBitmap(view.width, view.height, android.graphics.Bitmap.Config.ARGB_8888)
+        ui.runOnUiThread { view.draw(android.graphics.Canvas(bitmap)) }
+        val groups = with(Veha) { listOf(listOf(Cream, Card, Line), listOf(Teal), listOf(Cocoa), listOf(Dark)) }
+        val counts = IntArray(4)
+        for (y in 0 until bitmap.height step 4) for (x in 0 until bitmap.width step 4) {
+            val p = Color(bitmap.getPixel(x, y))
+            fun distance(c: Color) = (p.red - c.red).let { it * it } + (p.green - c.green).let { it * it } + (p.blue - c.blue).let { it * it }
+            counts[groups.indices.minBy { g -> groups[g].minOf(::distance) }]++
+        }
+        return counts.map { it / counts.sum().toFloat() }
+    }
+
+    @Test fun `cream is the largest colour on every screen, and teal is second overall`() {
+        val screens = listOf<Pair<String, @Composable () -> Unit>>("unlock" to { Unlock() }, "chats" to { Chats() }, "conversation" to { Talk() }, "mesh" to { Mesh() },
+            "mesh off" to { Mesh(MeshState(), null) }, "welcome" to { Welcome() }, "permissions" to { Explain() }, "my code" to { MyCode() }, "key changed" to { KeyWarning() })
+        var shown by mutableIntStateOf(0)
+        ui.setContent { key(shown) { screens[shown].second() } }
+        val mixes = screens.indices.map { shown = it; ui.waitForIdle(); mix() }
+        mixes.forEachIndexed { i, m -> assertTrue("${screens[i].first} $m", m[0] == m.max() && m[0] >= 0.4f) }
+        println(screens.zip(mixes) { a, b -> "${a.first}: ${b.map { (it * 100).toInt() }}" })
+        val main = (0..3).map { c -> mixes.take(4).map { it[c] }.average() }
+        assertTrue("main screens $main", main[1] > main[2] && main[1] > main[3])
     }
 
     @Test fun `Tamil uses the bundled font in every weight`() {

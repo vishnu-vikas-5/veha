@@ -83,17 +83,17 @@ fun QrCode(text: String, modifier: Modifier = Modifier) {
         QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, 0, 0, mapOf(EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.M, EncodeHintType.MARGIN to 0))
     }
     Canvas(modifier.aspectRatio(1f).semantics { contentDescription = "Your contact code" }) {
-        val cell = kotlin.math.floor(size.width / matrix.width); val pad = (size.width - cell * matrix.width) / 2
+        val cell = kotlin.math.floor(size.width / matrix.width); val pad = kotlin.math.floor((size.width - cell * matrix.width) / 2)
         for (y in 0 until matrix.height) for (x in 0 until matrix.width) if (matrix[x, y]) drawRect(Veha.Dark, Offset(pad + x * cell, pad + y * cell), Size(cell, cell))
     }
 }
 
 @Composable
-fun MyCodeScreen(name: String, card: String?, onBack: () -> Unit, onScan: () -> Unit) = Column(Modifier.fillMaxSize().background(Veha.Teal).verticalScroll(rememberScrollState())) {
+fun MyCodeScreen(name: String, card: String?, onBack: () -> Unit, onScan: () -> Unit) = Column(Modifier.fillMaxSize().background(Veha.Cream).verticalScroll(rememberScrollState())) {
     BackBar("My code", onBack)
     Column(Modifier.fillMaxWidth().padding(24.dp, 12.dp), Arrangement.spacedBy(18.dp), Alignment.CenterHorizontally) {
-        Column(Modifier.fillMaxWidth().background(Veha.Card, RoundedCornerShape(36.dp)).padding(28.dp), Arrangement.spacedBy(18.dp), Alignment.CenterHorizontally) {
-            Box(Modifier.fillMaxWidth().aspectRatio(1f)) { card?.let { QrCode(it, Modifier.fillMaxSize()) } }
+        Column(Modifier.fillMaxWidth().background(Veha.Teal, RoundedCornerShape(40.dp)).padding(16.dp, 16.dp, 16.dp, 18.dp), Arrangement.spacedBy(14.dp), Alignment.CenterHorizontally) {
+            Box(Modifier.fillMaxWidth().aspectRatio(1f).background(Veha.Card, RoundedCornerShape(28.dp)).padding(22.dp)) { card?.let { QrCode(it, Modifier.fillMaxSize()) } }
             Title(name, 26.sp, align = TextAlign.Center)
         }
         T("Let them scan this, then scan theirs. It holds your name and public keys, nothing secret.", 15.sp, align = TextAlign.Center)
@@ -103,13 +103,13 @@ fun MyCodeScreen(name: String, card: String?, onBack: () -> Unit, onScan: () -> 
 }
 
 @Composable
-fun ScanScreen(message: String?, paused: Boolean, onBack: () -> Unit, onCode: (String) -> Unit) = Column(Modifier.fillMaxSize().background(Veha.Dark)) {
+fun ScanScreen(message: String?, paused: Boolean, onBack: () -> Unit, onCode: (String) -> Unit) = Column(Modifier.fillMaxSize().background(Veha.Cream)) {
     val context = LocalContext.current
     var allowed by remember { mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed = it }
     LaunchedEffect(Unit) { if (!allowed) ask.launch(Manifest.permission.CAMERA) }
     Row(Modifier.padding(8.dp, topInset(8.dp), 20.dp, 16.dp), Arrangement.spacedBy(4.dp), Alignment.CenterVertically) {
-        RoundIcon(Glyph.Back, "Back", Veha.Cream, onBack); Title("Scan their code", 26.sp, Veha.Cream)
+        RoundIcon(Glyph.Back, "Back", Veha.Dark, onBack); Title("Scan their code", 26.sp)
     }
     Box(Modifier.padding(horizontal = 20.dp).fillMaxWidth().weight(1f).clip(RoundedCornerShape(36.dp)).background(Veha.Cocoa), Alignment.Center) {
         if (allowed) {
@@ -122,7 +122,7 @@ fun ScanScreen(message: String?, paused: Boolean, onBack: () -> Unit, onCode: (S
             Pill("Allow camera", { ask.launch(Manifest.permission.CAMERA) }, fill = Veha.Teal, ink = Veha.Dark)
         }
     }
-    T(message ?: "Hold the phones about a hand apart.", 15.sp, Veha.Cream, Modifier.fillMaxWidth().padding(24.dp, 20.dp, 24.dp, 28.dp + bottomInset()), align = TextAlign.Center)
+    T(message ?: "Hold the phones about a hand apart.", 15.sp, Veha.Dark, Modifier.fillMaxWidth().padding(24.dp, 20.dp, 24.dp, 28.dp + bottomInset()), align = TextAlign.Center)
 }
 
 @Composable
@@ -146,13 +146,17 @@ fun VerifyScreen(v: Verification, onBack: () -> Unit, onMatch: () -> Unit, onRes
 
 @Composable
 fun KeyWarningScreen(name: String, onKeep: () -> Unit, onAccept: () -> Unit, onDifferent: () -> Unit) = Column(
-    Modifier.fillMaxSize().background(Veha.Cocoa).verticalScroll(rememberScrollState()).padding(24.dp, topInset(40.dp), 24.dp, 28.dp + bottomInset()), Arrangement.spacedBy(18.dp),
+    Modifier.fillMaxSize().background(Veha.Cream).verticalScroll(rememberScrollState()),
 ) {
-    Icon(Glyph.Alert, Veha.Teal, 56.dp, 1.6f)
-    Title("This is not the key you know for $name", 32.sp, Veha.Cream)
-    T("$name may have a new phone or reinstalled Veha. It could also be someone pretending to be $name. Accept it only if $name is in front of you and says so.", 16.sp, Veha.Cream)
+    Hero(color = Veha.Cocoa, corner = 48.dp) {
+        Icon(Glyph.Alert, Veha.Teal, 48.dp, 1.6f)
+        Title("This is not the key you know for $name", 30.sp, Veha.Cream, Modifier.padding(top = 10.dp))
+    }
+    Column(Modifier.padding(24.dp, 24.dp, 24.dp, 28.dp + bottomInset()), Arrangement.spacedBy(14.dp)) {
+    T("$name may have a new phone or reinstalled Veha. It could also be someone pretending to be $name. Accept it only if $name is in front of you and says so.", 16.sp)
     Spacer(Modifier.height(10.dp))
-    Pill("Keep the old key", onKeep, Modifier.fillMaxWidth(), Veha.Teal, Veha.Dark)
-    Pill("$name is here. Use the new key", onAccept, Modifier.fillMaxWidth(), Veha.Dark)
-    Pill("A different person with this name", onDifferent, Modifier.fillMaxWidth(), Veha.Dark)
+    Pill("Keep the old key", onKeep, Modifier.fillMaxWidth(), Veha.Dark)
+    Pill("$name is here. Use the new key", onAccept, Modifier.fillMaxWidth(), Veha.Card, Veha.Dark)
+    Pill("A different person with this name", onDifferent, Modifier.fillMaxWidth(), Veha.Card, Veha.Dark)
+    }
 }

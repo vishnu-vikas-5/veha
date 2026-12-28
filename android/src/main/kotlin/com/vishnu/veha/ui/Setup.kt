@@ -18,12 +18,12 @@ import androidx.compose.ui.unit.sp
 
 @Composable
 fun WelcomeScreen(onStart: () -> Unit, onRestore: () -> Unit) = Column(Modifier.fillMaxSize().background(Veha.Cream).verticalScroll(rememberScrollState())) {
-    Column(Modifier.fillMaxWidth().background(Veha.Teal, RoundedCornerShape(bottomStart = 48.dp, bottomEnd = 48.dp)).padding(28.dp, topInset(36.dp), 28.dp, 40.dp)) {
+    Column(Modifier.fillMaxWidth().background(Veha.Teal, RoundedCornerShape(bottomStart = 48.dp, bottomEnd = 48.dp)).padding(28.dp, topInset(28.dp), 28.dp, 34.dp)) {
         Mark(96.dp, MarkOn.TEAL)
         Title("Messages that hop, offline.", 42.sp, modifier = Modifier.padding(top = 20.dp))
-        T("No internet, no phone number, no server. Phones running Veha carry each other's messages.", 17.sp, modifier = Modifier.padding(top = 14.dp))
     }
     Column(Modifier.padding(28.dp, 28.dp, 28.dp, 20.dp + bottomInset()), Arrangement.spacedBy(12.dp)) {
+        T("No internet, no phone number, no server. Phones running Veha carry each other's messages.", 17.sp)
         T("Only you and the person you write to can read a message. Phones that carry it cannot.", 15.sp, Veha.Cocoa, Modifier.padding(bottom = 12.dp))
         Pill("Create my identity", onStart, Modifier.fillMaxWidth(), Veha.Dark)
         Pill("Restore from a backup", onRestore, Modifier.fillMaxWidth())
@@ -49,19 +49,23 @@ fun NameScreen(restoring: Boolean, fileChosen: Boolean, message: String?, onBack
     }
 
 @Composable
-fun ExplainScreen(needsLocation: Boolean, onAllow: () -> Unit, onLater: () -> Unit) = Column(Modifier.fillMaxSize().background(Veha.Cocoa).verticalScroll(rememberScrollState()).padding(28.dp, topInset(36.dp), 28.dp, 24.dp + bottomInset()), Arrangement.spacedBy(20.dp)) {
-    Mark(84.dp, MarkOn.COCOA)
-    Title("Let your phone find others", 34.sp, Veha.Cream)
+fun ExplainScreen(needsLocation: Boolean, onAllow: () -> Unit, onLater: () -> Unit) = Column(Modifier.fillMaxSize().background(Veha.Cream).verticalScroll(rememberScrollState())) {
+    Hero(corner = 48.dp) {
+        Mark(72.dp, MarkOn.TEAL)
+        Title("Let your phone find others", 34.sp, modifier = Modifier.padding(top = 14.dp))
+    }
+    Column(Modifier.padding(28.dp, 28.dp, 28.dp, 24.dp + bottomInset()), Arrangement.spacedBy(20.dp)) {
     Reason("Nearby devices", "Bluetooth and Wi-Fi radios pass messages directly between phones. Nothing goes to the internet." +
         if (needsLocation) " Your Android version calls this location access. Veha never reads your position." else "")
     Reason("Notifications", "To tell you something arrived, and to show while your phone is carrying messages.")
     Spacer(Modifier.height(4.dp))
-    Pill("Continue", onAllow, Modifier.fillMaxWidth(), Veha.Teal, Veha.Dark)
-    Pill("Not now", onLater, Modifier.fillMaxWidth(), Veha.Dark)
+    Pill("Continue", onAllow, Modifier.fillMaxWidth(), Veha.Dark)
+    Pill("Not now", onLater, Modifier.fillMaxWidth(), Veha.Card, Veha.Dark)
+    }
 }
 
 @Composable
 private fun Reason(title: String, text: String) = Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
     Box(Modifier.padding(top = 7.dp).size(10.dp).background(Veha.Teal, CircleShape))
-    Column { T(title, 17.sp, Veha.Cream, weight = Weight.Semi); T(text, 15.sp, Veha.Cream, Modifier.padding(top = 2.dp)) }
+    Column { T(title, 17.sp, weight = Weight.Semi); T(text, 15.sp, Veha.Cocoa, Modifier.padding(top = 2.dp)) }
 }

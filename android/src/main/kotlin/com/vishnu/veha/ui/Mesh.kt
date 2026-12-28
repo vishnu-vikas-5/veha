@@ -17,7 +17,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -39,7 +38,7 @@ fun PowerMode.label() = when (this) { PowerMode.SAVER -> "Low"; PowerMode.BALANC
 @Composable
 fun MeshScreen(state: MeshState, followed: Followed?, power: PowerMode, onTurnOn: () -> Unit) =
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Column(Modifier.fillMaxWidth().background(Veha.Teal, RoundedCornerShape(bottomStart = 44.dp, bottomEnd = 44.dp)).padding(top = topInset(16.dp))) {
+        Column(Modifier.fillMaxWidth().padding(top = topInset(16.dp)), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                 Title("Mesh")
                 val t by loop(1800, running = state.running)
@@ -72,12 +71,13 @@ private fun Stat(value: String, label: String, modifier: Modifier) = Column(modi
     T(label, 12.sp, Veha.Teal, Modifier.padding(top = 2.dp))
 }
 
-// Positions on the design's 390 x 400 board. They are places to draw, not real directions.
-private val YOU = Offset(195f, 290f)
-private val DEST = Offset(265f, 150f)
-private val RELAY = Offset(133f, 194f)
-private val PLACES = listOf(Offset(70f, 150f), Offset(330f, 200f), Offset(310f, 330f), Offset(95f, 345f), Offset(195f, 95f),
-    Offset(45f, 255f), Offset(355f, 275f), Offset(130f, 85f), Offset(330f, 110f), Offset(250f, 372f))
+// Positions on a 390 x 360 board, all inside the teal disc. They are places to draw, not real directions.
+private const val DISC = 172f
+private val YOU = Offset(195f, 180f)
+private val DEST = Offset(260f, 88f)
+private val RELAY = Offset(128f, 112f)
+private val PLACES = listOf(Offset(70f, 128f), Offset(328f, 145f), Offset(305f, 258f), Offset(98f, 275f), Offset(52f, 196f),
+    Offset(195f, 318f), Offset(338f, 205f), Offset(155f, 45f), Offset(148f, 305f), Offset(250f, 305f))
 
 @Composable
 private fun Graph(state: MeshState, followed: Followed?) {
@@ -106,14 +106,15 @@ private fun Graph(state: MeshState, followed: Followed?) {
         append("You at the centre, ${phones(state.nearby.size)}. ")
         followed?.let { append("Message to ${it.name}: ${statusText(it.message.status, hopCount)}.") }
     }
-    // Short phones lose the empty strip at the top of the board, so the card below stays visible.
-    val cut = if (LocalConfiguration.current.screenHeightDp < 720) 60f else 0f
-    Canvas(Modifier.fillMaxWidth().aspectRatio(390f / (400f - cut)).semantics { contentDescription = words }) {
+    // Smaller on short phones, so the card below stays visible.
+    val share = if (LocalConfiguration.current.screenHeightDp < 720) 0.8f else 1f
+    Canvas(Modifier.fillMaxWidth(share).aspectRatio(390f / 360f).semantics { contentDescription = words }) {
         val k = size.width / 390f
-        withTransform({ scale(k, k, Offset.Zero); translate(0f, -cut) }) {
-            drawCircle(Veha.Cream, 150f, YOU, style = Stroke(1.5f, pathEffect = dashed(3f, 6f)))
-            drawCircle(Veha.Cream, 95f, YOU, style = Stroke(1.5f, pathEffect = dashed(3f, 6f)))
-            drawCircle(Veha.Cocoa, 70f, YOU, alpha = .45f)
+        scale(k, k, Offset.Zero) {
+            drawCircle(Veha.Teal, DISC, YOU)
+            drawCircle(Veha.Cream, 146f, YOU, style = Stroke(1.5f, pathEffect = dashed(3f, 6f)))
+            drawCircle(Veha.Cream, 98f, YOU, style = Stroke(1.5f, pathEffect = dashed(3f, 6f)))
+            drawCircle(Veha.Cocoa, 52f, YOU, alpha = .45f)
             for (alias in others) places[alias]?.let { line(Veha.Cream, YOU, PLACES[it], 1.5f, if (alias in state.connected) 1f else 0.35f) }
 
             // Solid lines are hops this phone knows about. Dashes mean the rest of the route is unknown.
@@ -138,11 +139,11 @@ private fun Graph(state: MeshState, followed: Followed?) {
             if (followed != null) {
                 drawCircle(if (delivered && at >= knownLinks) Veha.Cream else Veha.Dark, 24f, DEST, alpha = .5f, style = Stroke(2f))
                 drawCircle(Veha.Cream, 14f, DEST); drawCircle(Veha.Dark, 14f, DEST, style = Stroke(3f))
-                name(measurer, followed.name, DEST - Offset(0f, 42f), label, k)
+                name(measurer, followed.name, DEST - Offset(0f, 36f), label, k)
             }
             if (state.searching && !still) drawCircle(Veha.Dark, 44f * (0.3f + 0.7f * radar), YOU, alpha = 0.7f * (1 - radar), style = Stroke(2f))
             drawCircle(Veha.Dark, 20f, YOU); drawCircle(Veha.Teal, 7f, YOU)
-            name(measurer, "You", YOU + Offset(0f, 84f), label, k)
+            name(measurer, "You", YOU + Offset(0f, 68f), label, k)
             if (route.isNotEmpty() && !still) {
                 val leg = floor(at).toInt().coerceAtMost(knownLinks - 1)
                 val p = route[leg] + (route[leg + 1] - route[leg]) * (at - leg)
