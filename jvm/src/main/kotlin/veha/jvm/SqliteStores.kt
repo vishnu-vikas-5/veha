@@ -17,8 +17,14 @@ class Sqlite(path: String = ":memory:", migrations: List<List<String>>, key: Byt
     private val statements = HashMap<String, Pair<PreparedStatement, List<String>>>()
 
     init {
-        connection.createStatement().use { it.execute("PRAGMA foreign_keys = ON") }
-        migrate(migrations)
+        // Close on failure too. A file left open cannot be deleted or replaced on Windows.
+        try {
+            connection.createStatement().use { it.execute("PRAGMA foreign_keys = ON") }
+            migrate(migrations)
+        } catch (e: Throwable) {
+            connection.close()
+            throw e
+        }
     }
 
     private fun migrate(migrations: List<List<String>>) {

@@ -17,7 +17,7 @@ jobs:
           java-version: "21"
       - name: Test encryption, relaying and the laptop app on Windows
         shell: bash
-        run: ./gradlew :core:test :jvm:test :desktop:test --console=plain
+        run: ./gradlew :core:test :jvm:test :desktop:test --continue --console=plain
       - name: Build the installer
         shell: bash
         run: ./gradlew :desktop:packageExe --console=plain

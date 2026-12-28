@@ -178,7 +178,7 @@ class DesktopEngine(private val folder: File, port: Int = LanMesh.PORT, private 
     }
 
     private fun wipe() {
-        lan.close(); relay?.close(); open?.store?.close()
+        lan.close(); relay?.close(); open?.store?.close(); inUse.close()
         folder.listFiles()?.forEach { it.delete() }
         Runtime.getRuntime().halt(0)
     }

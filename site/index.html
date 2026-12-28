@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Veha: messages that hop, offline</title>
+<meta name="description" content="Veha passes encrypted messages from phone to phone with no internet, no server and no phone number. Download for Android, Mac and Windows.">
+<meta property="og:title" content="Veha">
+<meta property="og:description" content="Messages that hop, offline. For Android, Mac and Windows.">
+<meta name="theme-color" content="#FFF0DE">
+<link rel="icon" href="img/icon.png">
+<link rel="preload" href="fonts/plus-jakarta-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Jakarta;font-weight:400;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Jakarta;font-weight:600;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Jakarta;font-weight:700;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-700-normal.woff2) format("woff2")}
+:root{--cream:#FFF0DE;--teal:#96C1C5;--cocoa:#694A47;--dark:#483432;--card:#FFF8EE;--line:#E8D3B6;--loop:15s;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--cream);color:var(--dark);font:17px/1.6 Jakarta,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.04em;line-height:1.06;text-wrap:balance}
+h1{font-size:clamp(44px,6.6vw,88px)}h2{font-size:clamp(34px,4.6vw,60px)}h3{font-size:26px}
+p{margin:0}a{color:inherit}img{display:block;max-width:100%;height:auto}
+:focus-visible{outline:3px solid var(--dark);outline-offset:4px;border-radius:8px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(5vw,20px)}
+nav{display:flex;align-items:center;gap:8px 28px;padding-block:22px;font-weight:600}
+nav a{text-decoration:none;display:inline-flex;align-items:center;min-height:44px}nav a:not(.logo):hover{text-decoration:underline;text-underline-offset:6px}
+.logo{margin-right:auto;gap:8px;font:700 30px/1 Jakarta,sans-serif;letter-spacing:-.04em}.logo svg{width:44px;height:44px;overflow:visible}
+.ripple{transform-origin:92px 32px;animation:ripple 3.2s ease-in-out infinite alternate}
+@keyframes ripple{from{transform:scale(.9)}to{transform:scale(1.15)}}
+
+/* Opening */
+.top{padding-top:clamp(20px,4vw,56px);display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:24px 56px;align-items:end}
+.top p{font-size:20px;color:var(--cocoa);max-width:34ch}
+.go{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin-top:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:8px 30px;border-radius:99px;background:var(--dark);color:var(--cream);font-weight:600;text-decoration:none;transition:transform .2s,background .2s}
+.btn:hover{background:var(--cocoa);transform:translateY(-2px)}
+.also{font-weight:600;font-size:16px;text-underline-offset:5px;min-height:44px;display:inline-flex;align-items:center}
+.scene{position:relative;margin-top:clamp(4px,1vw,12px);overflow:clip}
+.scene svg{display:block;width:100%;min-width:760px;margin-left:50%;transform:translateX(-50%);height:auto}
+.states{position:absolute;left:calc(max(0px,(100vw - 1240px)/2) + max(5vw,20px));top:3%;height:46px}
+.states span{position:absolute;left:0;top:0;white-space:nowrap;display:flex;align-items:center;gap:10px;padding:10px 18px;border-radius:99px;background:var(--dark);color:var(--cream);font-weight:600;font-size:15px;opacity:0}
+.states i{width:11px;height:11px;border-radius:50%;border:2px solid var(--teal)}
+.states .b i{background:linear-gradient(90deg,var(--teal) 50%,transparent 50%)}.states .c i{background:var(--teal)}
+.a{animation:sa var(--loop) linear infinite}.b{animation:sb var(--loop) linear infinite}.c{animation:sc var(--loop) linear infinite}
+@keyframes sa{0%{opacity:0}2%,13%{opacity:1}15%,100%{opacity:0}}
+@keyframes sb{0%,14%{opacity:0}16%,89%{opacity:1}91%,100%{opacity:0}}
+@keyframes sc{0%,90%{opacity:0}92%,99%{opacity:1}100%{opacity:0}}
+.walker{animation:walk var(--loop) linear infinite}
+@keyframes walk{0%,15%{transform:translateX(0)}48%,58%{transform:translateX(560px)}88%,100%{transform:translateX(0)}}
+.face{transform-box:fill-box;transform-origin:center;animation:face var(--loop) step-end infinite}
+@keyframes face{0%,100%{transform:scaleX(1)}58%{transform:scaleX(-1)}88%{transform:scaleX(1)}}
+.leg{animation:leg .8s ease-in-out infinite alternate}.leg.two{animation-direction:alternate-reverse}
+@keyframes leg{from{transform:rotate(-20deg)}to{transform:rotate(20deg)}}
+.bob{animation:bob .4s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-4px)}}
+.still{animation:hold var(--loop) step-end infinite}@keyframes hold{0%{opacity:1}15%{opacity:0}48%{opacity:1}58%{opacity:0}88%{opacity:1}}
+.move{animation:move var(--loop) step-end infinite}@keyframes move{0%{opacity:0}15%{opacity:1}48%{opacity:0}58%{opacity:1}88%{opacity:0}}
+.letter{animation:letter var(--loop) cubic-bezier(.45,.05,.55,.95) infinite}
+@keyframes letter{0%{transform:translate(262px,176px) scale(0)}4%,9%{transform:translate(262px,176px) scale(1)}12%{transform:translate(346px,120px) scale(1.1)}15%{transform:translate(436px,196px) scale(1);animation-timing-function:linear}48%{transform:translate(996px,196px) scale(1)}51%{transform:translate(1032px,120px) scale(1.1)}54%,57%{transform:translate(1096px,176px) scale(1)}60%,100%{transform:translate(1096px,176px) scale(0)}}
+.tick{animation:tick var(--loop) linear infinite}
+@keyframes tick{0%,54%{transform:translate(1096px,176px) scale(0)}56%{transform:translate(1096px,140px) scale(1)}60%{transform:translate(888px,196px) scale(1)}88%{transform:translate(326px,196px) scale(1)}91%{transform:translate(262px,176px) scale(1)}96%{transform:translate(262px,176px) scale(1)}99%,100%{transform:translate(262px,176px) scale(0)}}
+.names{font:600 24px Jakarta,sans-serif;fill:var(--dark);text-anchor:middle}
+
+/* Download */
+.teal{margin-top:-2px;position:relative;background:var(--teal);border-radius:0 0 56px 56px;padding-block:8px clamp(56px,7vw,96px)}
+.dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:34px}
+.dl article{background:var(--cream);border-radius:36px;padding:30px;display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.dl svg{width:58px;height:58px}.dl .btn{width:100%;margin-top:auto}.dl p{color:var(--cocoa)}
+.dl article.mine{outline:4px solid var(--dark)}
+details{width:100%;border-top:1.5px solid var(--line)}summary{cursor:pointer;font-weight:600;padding-block:14px;min-height:44px}
+details ol{margin:0 0 8px;padding-left:22px;display:grid;gap:8px}details li::marker{font-weight:700}
+.sum{margin-top:26px}.sum a{font-weight:600}
+
+/* How */
+.how{padding-block:clamp(64px,9vw,130px)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 32px;margin-top:48px}
+.steps li{list-style:none}.steps,.no{padding:0}.steps h3{margin:24px 0 8px}
+.phone{border-radius:34px;border:7px solid var(--dark);background:var(--dark);overflow:hidden;width:min(100%,290px);aspect-ratio:290/540}
+.phone img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:27px}
+.laptop{margin-top:clamp(56px,8vw,110px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:32px 56px;align-items:center}
+.laptop img{border-radius:20px;border:7px solid var(--dark);width:100%}.laptop p{margin-top:16px}
+.truth{background:var(--dark);color:var(--cream);border-radius:56px;padding:clamp(34px,5vw,72px)}
+.truth .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 56px;margin-top:34px}
+.truth h3{color:var(--teal);margin-bottom:12px}.no{margin:0;list-style:none}.no li{padding-block:11px;border-top:1px solid var(--cocoa)}
+footer{padding-block:48px 60px;display:flex;flex-wrap:wrap;gap:12px 32px;font-size:16px}footer p{margin-right:auto;color:var(--cocoa)}
+
+/* Things arrive one after another. Without scripts, or with reduced motion, they are simply there. */
+.js .in{opacity:0;transform:translateY(34px)}
+.js .in.on{opacity:1;transform:none;transition:opacity .7s ease,transform .9s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i,0)*130ms)}
+.js h1 span{display:inline-block;opacity:0;transform:translateY(.5em) rotate(3deg)}
+.js h1.on span{opacity:1;transform:none;transition:opacity .5s ease,transform .8s cubic-bezier(.2,.9,.25,1.2);transition-delay:calc(var(--i)*150ms + 150ms)}
+/* Loading: the logo draws itself while the number climbs */
+.load{display:none}
+.js.loading{overflow:hidden}.js.loading .load{display:grid}
+.load{position:fixed;inset:0;z-index:9;background:var(--teal);place-content:center;justify-items:center;gap:10px;transition:transform .8s cubic-bezier(.7,0,.2,1)}
+.load.up{transform:translateY(-101%)}
+.load svg{width:clamp(150px,24vw,230px);overflow:visible}
+.load path{stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--p,0))}
+.load .n1,.load .n2,.load .n3,.load .r{transform-box:fill-box;transform-origin:center;transform:scale(0);transition:transform .45s cubic-bezier(.2,.9,.3,1.6)}
+.load .pop{transform:scale(1)}
+.load b{font:700 clamp(64px,11vw,120px)/1 Jakarta,sans-serif;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+@media(max-width:860px){.top,.laptop{grid-template-columns:minmax(0,1fr)}.dl,.steps,.truth .cols{grid-template-columns:minmax(0,1fr)}.steps{gap:56px}nav a.hide{display:none}.scene svg{min-width:0;width:172%}.teal{border-radius:0 0 40px 40px}.truth{border-radius:36px;margin-inline:-6px}
+.scene svg{width:128%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.js .in,.js h1 span{opacity:1;transform:none}.states .b{opacity:1}.letter{transform:translate(436px,196px)}.tick,.move{opacity:0}}
+</style>
+</head>
+<body>
+<script>
+document.documentElement.classList.add('js');
+try { if (!sessionStorage.veha && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('loading'); } catch {}
+</script>
+<div class="load" id="load" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100">
+<svg viewBox="0 0 120 120" aria-hidden="true"><path pathLength="100" d="M20 32L56 92L92 32" fill="none" stroke="#483432" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0" id="vee"/><circle class="r" cx="92" cy="32" r="23" fill="none" stroke="#FFF0DE" stroke-opacity=".6" stroke-width="2.5"/><circle class="r" cx="92" cy="32" r="16" fill="none" stroke="#FFF0DE" stroke-width="2.5"/><circle class="n1" cx="20" cy="32" r="10" fill="#483432"/><circle class="n2" cx="56" cy="92" r="12" fill="#483432"/><circle class="n2" cx="56" cy="92" r="4.5" fill="#96C1C5"/><circle class="n3" cx="92" cy="32" r="10" fill="#FFF0DE" stroke="#483432" stroke-width="3.5"/></svg>
+<b id="num">0</b>
+</div>
+<div class="wrap">
+<nav aria-label="Main">
+<a class="logo" href="#top"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ripple" cx="92" cy="32" r="23" fill="none" stroke="#483432" stroke-opacity=".5" stroke-width="2.5"/><circle cx="92" cy="32" r="16" fill="none" stroke="#483432" stroke-opacity=".85" stroke-width="2.5"/><path d="M20 32L56 92L92 32" fill="none" stroke="#483432" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="32" r="10" fill="#483432"/><circle cx="56" cy="92" r="12" fill="#483432"/><circle cx="56" cy="92" r="4.5" fill="#FFF0DE"/><circle cx="92" cy="32" r="10" fill="#96C1C5" stroke="#483432" stroke-width="3.5"/></svg>veha</a>
+<a class="hide" href="#how">How it works</a><a href="#download">Download</a><a href="https://github.com/vishnu-vikas-5/veha">GitHub</a>
+</nav>
+</div>
+
+<main id="top">
+<div class="wrap top">
+<h1 class="in-h" aria-label="Messages that hop, offline."><span style="--i:0">Messages</span> <span style="--i:1">that</span> <span style="--i:2">hop,</span> <span style="--i:3">offline.</span></h1>
+<div class="in" style="--i:7"><p>No internet, no server, no phone number. People nearby carry your message until it reaches the right person, and only that person can read it.</p>
+<div class="go"><a class="btn" id="main" href="#download">Get Veha</a><a class="also" href="#how">See how it works</a></div></div>
+</div>
+
+<div class="scene in" style="--i:10">
+<div class="states" aria-hidden="true"><span class="a"><i></i>Queued</span><span class="b"><i></i>Relayed, 1 hop</span><span class="c"><i></i>Delivered, 2 hops</span></div>
+<svg viewBox="0 0 1300 430" role="img" aria-label="You hand a sealed message to Rahul. He walks across town and passes it to Meera, then brings back a receipt.">
+<path d="M0 300C190 250 330 268 520 282S900 236 1300 286V430H0Z" fill="#E8D3B6"/>
+<g fill="#694A47"><path d="M556 288v-78l44-34 44 34v78zM652 288V190h66v98zM726 288v-60l34-24 34 24v60z"/><path d="M40 296v-50a22 28 0 0 1 44 0v50zM1212 286v-64a26 34 0 0 1 52 0v64zM846 282v-40a18 24 0 0 1 36 0v40z" opacity=".55"/></g>
+<g fill="#FFF0DE"><path d="M588 222h22v26h-22zM664 204h16v18h-16zM690 204h16v18h-16zM664 234h16v18h-16zM690 234h16v18h-16zM750 236h18v20h-18z"/></g>
+<path d="M0 352C260 326 470 342 700 344S1080 326 1300 344V430H0Z" fill="#96C1C5"/>
+<g fill="#483432" opacity=".22"><ellipse cx="205" cy="366" rx="52" ry="9"/><ellipse cx="1150" cy="366" rx="52" ry="9"/></g>
+
+<g><path d="M186 290l-6 74M222 290l6 74" stroke="#694A47" stroke-width="20" stroke-linecap="round"/><path d="M164 306c-4-70 6-104 40-104s46 34 42 104q-41 12-82 0z" fill="#483432"/><path d="M222 226q24 6 34-24" fill="none" stroke="#483432" stroke-width="18" stroke-linecap="round"/><circle cx="204" cy="170" r="27" fill="#694A47"/><path d="M176 170c-4-44 58-48 56-6-14-10-26-14-36-12-8 2-14 8-20 18z" fill="#483432"/><rect x="250" y="184" width="17" height="30" rx="4" fill="#96C1C5" stroke="#483432" stroke-width="3"/></g>
+
+<g class="walker"><ellipse cx="380" cy="370" rx="50" ry="9" fill="#483432" opacity=".22"/><g class="face">
+<g class="still"><path d="M368 294l-6 72M394 294l6 72" stroke="#483432" stroke-width="20" stroke-linecap="round"/></g>
+<g class="move"><g class="leg" style="transform-origin:380px 292px"><path d="M380 292v74" stroke="#483432" stroke-width="20" stroke-linecap="round"/></g><g class="leg two" style="transform-origin:380px 292px"><path d="M380 292v74" stroke="#483432" stroke-width="20" stroke-linecap="round"/></g></g>
+<g class="bob"><rect x="330" y="216" width="32" height="66" rx="14" fill="#483432"/><path d="M340 308c-3-72 8-106 40-106s44 34 40 106q-40 12-80 0z" fill="#FFF8EE" stroke="#483432" stroke-width="5"/><path d="M394 226q18 10 22-20" fill="none" stroke="#483432" stroke-width="16" stroke-linecap="round"/><circle cx="380" cy="170" r="27" fill="#694A47"/><path d="M351 166c0-40 58-42 57-4-20-8-38-6-57 4z" fill="#483432"/></g></g></g>
+
+<g><path d="M1136 320v46M1164 320v46" stroke="#694A47" stroke-width="16" stroke-linecap="round"/><path d="M1104 340c14-50 14-138 46-138s32 88 46 138q-46 16-92 0z" fill="#694A47"/><path d="M1134 226q-24 6-34-22" fill="none" stroke="#694A47" stroke-width="16" stroke-linecap="round"/><path d="M1122 164c-4-46 58-46 56 0 0 26 6 34 12 46-12 8-24 4-30-6h-22c-14-6-16-20-16-40z" fill="#483432"/><circle cx="1148" cy="172" r="24" fill="#694A47"/><path d="M1122 166c2-34 50-36 53 0-22 2-34-6-38-14-2 8-8 12-15 14z" fill="#483432"/><rect x="1090" y="182" width="17" height="30" rx="4" fill="#96C1C5" stroke="#483432" stroke-width="3"/></g>
+
+<g class="letter"><rect x="-22" y="-16" width="44" height="32" rx="7" fill="#FFF8EE" stroke="#483432" stroke-width="4"/><path d="M-18-11L0 4 18-11" fill="none" stroke="#483432" stroke-width="4" stroke-linejoin="round"/><circle cy="7" r="7" fill="#96C1C5" stroke="#483432" stroke-width="3"/></g>
+<g class="tick"><circle r="17" fill="#483432"/><path d="M-7 0l5 6 9-11" fill="none" stroke="#96C1C5" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g class="names"><text x="205" y="408">You</text><text x="1150" y="408">Meera</text><g class="walker"><text x="380" y="408">Rahul</text></g></g>
+</svg>
+</div>
+
+<section class="teal" id="download"><div class="wrap">
+<h2 class="in">Download</h2>
+<div class="dl">
+<article class="in" style="--i:1" data-os="android"><svg viewBox="0 0 60 60" fill="none" stroke="#483432" stroke-width="4" aria-hidden="true"><rect x="15" y="4" width="30" height="52" rx="8" fill="#96C1C5"/><path d="M26 48h8" stroke-linecap="round"/></svg><h3>Android</h3><p>Android 10 or newer, with Google Play Services.</p>
+<details><summary>How to install</summary><ol><li>Open the downloaded APK.</li><li>If Android asks, allow your browser to install this app. You can turn that off again afterwards.</li><li>Open Veha, create your identity and choose a PIN.</li></ol></details>
+<a class="btn" href="https://github.com/vishnu-vikas-5/veha/releases/download/v0.2/Veha-0.2-android.apk">Download APK, @APK@</a></article>
+<article class="in" style="--i:2" data-os="mac"><svg viewBox="0 0 60 60" fill="none" stroke="#483432" stroke-width="4" aria-hidden="true"><rect x="10" y="12" width="40" height="28" rx="5" fill="#96C1C5"/><path d="M4 48h52" stroke-linecap="round"/></svg><h3>Mac</h3><p>Apple Silicon Macs (M1 or newer).</p>
+<details><summary>How to install</summary><ol><li>Open the DMG and drag Veha to Applications.</li><li>Veha is not signed with Apple yet, so macOS blocks the first launch. Go to System Settings, Privacy &amp; Security, and choose Open Anyway for Veha.</li><li>Allow access to devices on your local network. Veha needs it to find others.</li></ol></details>
+<a class="btn" href="https://github.com/vishnu-vikas-5/veha/releases/download/v0.2/Veha-0.2-mac-apple-silicon.dmg">Download DMG, @DMG@</a></article>
+<article class="in" style="--i:3" data-os="windows"><svg viewBox="0 0 60 60" fill="none" stroke="#483432" stroke-width="4" aria-hidden="true"><rect x="7" y="9" width="46" height="32" rx="5" fill="#96C1C5"/><path d="M30 41v10M18 53h24" stroke-linecap="round"/></svg><h3>Windows</h3><p>64-bit Windows 10 or 11.</p>
+<details><summary>How to install</summary><ol><li>Open the installer.</li><li>Windows may say it does not know this app, because it is not signed yet. Choose More info, then Run anyway.</li><li>If the firewall asks, allow Veha on private networks.</li></ol></details>
+<a class="btn" href="https://github.com/vishnu-vikas-5/veha/releases/download/v0.2/Veha-0.2-windows.exe">Download EXE, @EXE@</a></article>
+</div>
+<p class="sum in" style="--i:4">Only install Veha from this page or its GitHub. <a href="https://github.com/vishnu-vikas-5/veha/releases/tag/v0.2">Compare the SHA-256 checksums</a> if you want to be sure.</p>
+</div></section>
+
+<section class="wrap how" id="how">
+<h2 class="in">Your message travels with people, not through towers</h2>
+<ol class="steps">
+<li class="in" style="--i:1"><div class="phone"><img src="img/chats.png" width="554" height="1200" alt="Veha's chat list, showing which messages were delivered, relayed or are waiting" loading="lazy"></div><h3>Add someone in person</h3><p>Scan each other's code, then compare a 60-digit number. No email, no phone number.</p></li>
+<li class="in" style="--i:2"><div class="phone"><img src="img/conversation.png" width="554" height="1200" alt="A conversation in English and Tamil, with the route of the latest message" loading="lazy"></div><h3>Send it, even alone</h3><p>Your phone seals the message and keeps it until another Veha phone comes near. It tries for two days.</p></li>
+<li class="in" style="--i:3"><div class="phone"><img src="img/mesh.png" width="554" height="1200" alt="The Mesh screen, showing you, phones nearby and a message on its way to Meera" loading="lazy"></div><h3>Others carry it</h3><p>Phones that carry your message cannot open it. When it arrives, a receipt finds its way back to you.</p></li>
+</ol>
+<div class="laptop"><div class="in"><h2>Laptops join in</h2><p>On the same Wi-Fi or hotspot, laptops and phones pass messages to each other. The internet can be down.</p></div><img class="in" style="--i:2" src="img/laptop.png" width="1500" height="1009" alt="Veha on a laptop, with the chat list beside an open conversation" loading="lazy"></div>
+</section>
+
+<section class="wrap"><div class="truth">
+<h2 class="in">This is an early test version</h2>
+<div class="cols">
+<div class="in" style="--i:1"><h3>Works in our tests</h3><ul class="no"><li>End-to-end encryption, and nothing readable on disk</li><li>Laptops passing messages, including through a third laptop</li><li>The Android app on an emulator</li></ul></div>
+<div class="in" style="--i:2"><h3>Not proven yet</h3><ul class="no"><li>Hopping between real phones, and battery use</li><li>Phones and laptops talking on real Wi-Fi</li><li>The security design, which no outside expert has reviewed</li></ul></div>
+</div>
+<p class="in" style="--i:3;margin-top:30px">Please do not rely on Veha in an emergency or for secrets that could put someone at risk. The <a href="https://github.com/vishnu-vikas-5/veha/blob/main/THREAT_MODEL.md">threat model</a> says exactly what is protected.</p>
+</div></section>
+</main>
+
+<footer class="wrap"><p>Text messages only. No group chats, files or calls.</p><a href="https://github.com/vishnu-vikas-5/veha">Source code</a><a href="https://github.com/vishnu-vikas-5/veha/issues">Report a problem</a></footer>
+
+<script>
+{
+  const wait = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reveal = () => {
+  const items = document.querySelectorAll('.in, h1');
+  if (wait || !('IntersectionObserver' in window)) items.forEach(e => e.classList.add('on'));
+  else {
+    const seen = new IntersectionObserver(list => { for (const x of list) if (x.isIntersecting) { x.target.classList.add('on'); seen.unobserve(x.target); } }, { rootMargin: '0px 0px -8% 0px' });
+    items.forEach(e => seen.observe(e));
+  }
+  };
+  const root = document.documentElement, load = document.getElementById('load');
+  if (!root.classList.contains('loading')) reveal();
+  else {
+    // Waits a moment at 0, then climbs. It holds at 90 until the fonts are really ready, for 3 seconds at most.
+    const num = document.getElementById('num'), DELAY = 350, TIME = 1900;
+    let ready = false, shown = 0, begin = 0;
+    document.fonts.ready.then(() => ready = true); setTimeout(() => ready = true, 3000);
+    const pop = c => load.querySelectorAll(c).forEach(e => e.classList.add('pop'));
+    const step = now => {
+      begin ||= now;
+      const x = Math.min(1, Math.max(0, now - begin - DELAY) / TIME), goal = 100 * (x < .5 ? 2 * x * x : 1 - (2 - 2 * x) ** 2 / 2);
+      shown = Math.max(shown, ready ? goal : Math.min(goal, 90));
+      num.textContent = Math.round(shown); load.setAttribute('aria-valuenow', Math.round(shown)); load.style.setProperty('--p', shown);
+      if (shown > 1) { document.getElementById('vee').setAttribute('stroke-opacity', 1); pop('.n1'); }
+      if (shown > 48) pop('.n2');
+      if (shown < 99.9) return requestAnimationFrame(step);
+      pop('.n3'); pop('.r');
+      setTimeout(() => {
+        load.classList.add('up'); root.style.overflow = 'visible'; reveal();
+        try { sessionStorage.veha = 1; } catch {}
+        setTimeout(() => { root.classList.remove('loading'); root.style.overflow = ''; }, 850);
+      }, 380);
+    };
+    requestAnimationFrame(step);
+  }
+  // Offer the right file first. Nothing is recorded or sent.
+  const ua = navigator.userAgent, os = /Android/.test(ua) ? 'android' : /iPhone|iPad/.test(ua) ? '' : /Mac/.test(ua) ? 'mac' : /Windows/.test(ua) ? 'windows' : '';
+  const card = os && document.querySelector(`[data-os=${os}]`);
+  if (card) {
+    card.classList.add('mine');
+    const main = document.getElementById('main');
+    main.textContent = { android: 'Download for Android', mac: 'Download for Mac', windows: 'Download for Windows' }[os];
+    main.href = card.querySelector('.btn').href;
+  }
+}
+</script>
+</body>
+</html>
