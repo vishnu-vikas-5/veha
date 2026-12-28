@@ -1,5 +1,7 @@
 # Veha
 
+**[Download for Android, Mac and Windows](https://veha-six.vercel.app)**
+
 An offline messaging app for Android phones and for laptops. Messages hop from phone to phone, encrypted end
 to end, with no internet, router, server or phone number. The name comes from the Latin
 *veho*, "I carry".
@@ -100,6 +102,7 @@ the packaged Mac app has not been checked by a test.
 | `desktop` | The laptop app. `desktop/screenshots` shows it. |
 | `sim` | Runs many real core nodes on a virtual clock |
 | `android` | The app. `android/screenshots` shows every screen. |
+| `site` | The download page |
 | `docs` | [Design](docs/DESIGN.md), [hardware test](docs/HARDWARE_TEST.md), [battery guide](docs/MEASURING_BATTERY.md) |
 
 Read the [threat model](THREAT_MODEL.md) before trusting Veha with anything important.
