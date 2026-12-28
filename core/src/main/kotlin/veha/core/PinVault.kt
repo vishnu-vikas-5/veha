@@ -36,6 +36,8 @@ class PinVault(
     private val policy: () -> LockoutPolicy = { LockoutPolicy() },
     private val ops: Int = 3,
     private val memBytes: Int = 64 * 1024 * 1024,
+    /** Says why a secret is too weak, or null. Laptops use a passphrase because they have no Keystore. */
+    private val problem: (String) -> String? = PinRules::problem,
 ) {
     val exists: Boolean get() = vault.read() != null
 
@@ -85,7 +87,7 @@ class PinVault(
     }
 
     private fun seal(pin: String, key: ByteArray) {
-        PinRules.problem(pin)?.let { throw IllegalArgumentException(it) }
+        problem(pin)?.let { throw IllegalArgumentException(it) }
         val salt = crypto.randomBytes(Crypto.PWHASH_SALT)
         val head = ByteBuffer.allocate(HEAD).put(1).putInt(ops).putInt(memBytes).put(salt).array()
         vault.write(head + crypto.encrypt(key, wrappingKey(pin, salt, ops, memBytes), head))
@@ -121,6 +123,15 @@ class PinVault(
     private companion object {
         const val HEAD = 1 + 4 + 4 + Crypto.PWHASH_SALT
         const val MAX_TIMES = 50
+    }
+}
+
+object PassphraseRules {
+    const val MIN = 12
+    fun problem(text: String): String? = when {
+        text.length < MIN -> "Use at least $MIN characters. A few random words work well"
+        text.toSet().size < 6 -> "Too easy to guess. Use more different characters"
+        else -> null
     }
 }
 

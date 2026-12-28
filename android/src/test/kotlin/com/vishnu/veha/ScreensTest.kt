@@ -74,7 +74,7 @@ private fun Framed(tab: Tab? = null, still: Boolean = true, content: @Composable
 
 @Composable private fun Welcome() = Framed { WelcomeScreen({}, {}) }
 @Composable private fun Explain() = Framed { ExplainScreen(false, {}, {}) }
-@Composable private fun MyCode() = Framed { MyCodeScreen("Vishnu", "veha1:" + "Ab3_x9-Q".repeat(23), {}, {}) }
+@Composable private fun MyCode() = Framed { MyCodeScreen("Vishnu", "veha1:" + "Ab3_x9-Q".repeat(23), onBack = {}, onScan = {}) }
 @Composable private fun KeyWarning() = Framed { KeyWarningScreen("Meera", {}, {}, {}) }
 
 @RunWith(RobolectricTestRunner::class)
@@ -91,11 +91,11 @@ class ScreenshotTest {
     @Test fun name() = shot("06-name") { Framed { NameScreen(false, false, null, {}, {}) { _, _ -> } } }
     @Test fun explain() = shot("07-permissions") { Explain() }
     @Test fun contacts() = shot("08-contacts") {
-        Framed(Tab.CONTACTS) { ContactsScreen(listOf(person("m", "Meera"), person("a", "அம்மா", ContactState.UNVERIFIED), person("r", "Rahul", ContactState.KEY_CHANGED)), {}, {}, {}, {}) }
+        Framed(Tab.CONTACTS) { ContactsScreen(listOf(person("m", "Meera"), person("a", "அம்மா", ContactState.UNVERIFIED), person("r", "Rahul", ContactState.KEY_CHANGED)), onChat = {}, onVerify = {}, onMyCode = {}, onScan = {}) }
     }
     @Test fun myCode() = shot("09-my-code") { MyCode() }
     @Test fun verify() = shot("10-verify") {
-        Framed { VerifyScreen(Verification(person("m", "Meera", ContactState.UNVERIFIED), (0 until 12).joinToString(" ") { "%05d".format(it * 7919 % 100000) }), {}, {}, {}) }
+        Framed { VerifyScreen(Verification(person("m", "Meera", ContactState.UNVERIFIED), (0 until 12).joinToString(" ") { "%05d".format(it * 7919 % 100000) }), onBack = {}, onMatch = {}, onRescan = {}) }
     }
     @Test fun keyWarning() = shot("11-key-changed") { KeyWarning() }
     @Test fun settings() = shot("12-settings") { Framed(Tab.SETTINGS) { SettingsScreen(Prefs(name = "Vishnu"), true, {}, {}, {}, {}, {}, {}) } }
@@ -186,7 +186,7 @@ class InterfaceTest {
         val res = androidx.test.core.app.ApplicationProvider.getApplicationContext<Application>().resources
         val text = "வணக்கம் சாப்பிட்டியா"
         for (weight in listOf(400, 500, 600, 700)) {
-            val paint = android.graphics.Paint().apply { typeface = Fonts.typeface(res, weight); textSize = 40f }
+            val paint = android.graphics.Paint().apply { typeface = AndroidFonts.typeface(res, weight); textSize = 40f }
             val glyphs = TextRunShaper.shapeTextRun(text, 0, text.length, 0, text.length, 0f, 0f, false, paint)
             var tamil = 0
             for (i in 0 until glyphs.glyphCount()) {

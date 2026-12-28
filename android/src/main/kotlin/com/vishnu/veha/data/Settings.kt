@@ -6,17 +6,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import veha.core.PowerMode
 
-data class Prefs(
-    val name: String = "",
-    val power: PowerMode = PowerMode.BALANCED,
-    val storageCapMb: Int = 50,
-    val expiryHours: Int = 48,
-    val autoLockSeconds: Int = 60,
-    val fingerprint: Boolean = false,
-    /** Zero means off. */
-    val wipeAfter: Int = 0,
-)
-
 /** Readable while locked, because the relay needs the limits. The display name is the only personal item here. */
 class Settings(context: Context) {
     private val file = context.getSharedPreferences("settings", Context.MODE_PRIVATE)

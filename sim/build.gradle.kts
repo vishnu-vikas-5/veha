@@ -14,7 +14,7 @@ kotlin { compilerOptions { jvmTarget = JvmTarget.JVM_21 } }
 
 dependencies {
     implementation(project(":core"))
-    implementation(testFixtures(project(":core")))
+    implementation(project(":jvm"))
 
     testImplementation(platform(libs.junit.bom))
     testImplementation("org.junit.jupiter:junit-jupiter")

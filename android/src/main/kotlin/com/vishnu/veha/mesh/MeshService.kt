@@ -42,6 +42,7 @@ object MeshPermissions {
 class MeshService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var mesh: NearbyMesh? = null
+    private var wifi: WifiMesh? = null
     private val wake by lazy { getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "veha:search").apply { setReferenceCounted(false) } }
 
     override fun onBind(intent: Intent?) = null
@@ -54,18 +55,20 @@ class MeshService : Service() {
             .setContentTitle("Veha is carrying messages").setContentText("Searching for phones nearby from time to time")
             .setContentIntent(app.openApp()).setOngoing(true).build()
         ServiceCompat.startForeground(this, 1, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
-        mesh = NearbyMesh(this, app.engine) { app.inForeground }.also { it.start(); scope.launch { run(app, it) } }
+        val overWifi = WifiMesh(this, app.engine) { app.inForeground }.also { wifi = it }
+        mesh = NearbyMesh(this, app.engine) { app.inForeground }.also { it.start(); scope.launch { run(app, it, overWifi) } }
         return START_STICKY
     }
 
-    private suspend fun run(app: VehaApp, mesh: NearbyMesh) {
+    private suspend fun run(app: VehaApp, mesh: NearbyMesh, wifi: WifiMesh) {
         while (scope.isActive) {
             val plan = DutyCycle.plan(app.engine.settings.prefs.value.power, app.inForeground, app.engine.hasCargo(),
                 mesh.lastNeighbourAt?.let { SystemClock.elapsedRealtime() - it })
             val now = System.currentTimeMillis()
             val active = plan.isActive(now)
             mesh.search(active)
-            if (active || mesh.busy) {
+            wifi.update(active)
+            if (active || mesh.busy || wifi.busy) {
                 wake.acquire(5_000) // Renewed each second; ends by itself if this loop stops.
                 mesh.tick()
                 app.engine.tick()
@@ -79,6 +82,7 @@ class MeshService : Service() {
 
     override fun onDestroy() {
         scope.cancel()
+        wifi?.stop()
         mesh?.stop()
         if (wake.isHeld) wake.release()
         super.onDestroy()

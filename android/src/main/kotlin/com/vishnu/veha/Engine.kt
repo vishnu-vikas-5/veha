@@ -26,22 +26,6 @@ import javax.crypto.Cipher
 
 enum class Stage { LOADING, SETUP, LOCKED, UNLOCKED }
 
-data class MeshState(
-    val running: Boolean = false,
-    val searching: Boolean = false,
-    /** Phones seen recently, connected or not. Aliases are random and change. */
-    val nearby: List<String> = emptyList(),
-    val connected: Set<String> = emptySet(),
-    val carried: Int = 0,
-    /** Why searching fails, in words for the user. Null when it works. */
-    val problem: String? = null,
-)
-
-/** The message the Mesh screen follows. [handedTo] is only ever my own direct handoff. */
-data class Followed(val name: String, val message: StoredMessage, val handedTo: String?)
-
-data class Verification(val contact: Contact, val safetyNumber: String)
-
 /** Owns the node and both databases. Everything touching them runs on one thread. */
 class Engine(private val context: Context, val settings: Settings) {
     private val thread = Executors.newSingleThreadExecutor { Thread(it, "veha-engine") }.asCoroutineDispatcher()
@@ -75,6 +59,8 @@ class Engine(private val context: Context, val settings: Settings) {
     @Volatile var cargo = 0L; private set
 
     @Volatile var transmit: (List<Outbound>) -> Unit = {}
+    /** Devices on the same Wi-Fi. Frames for others are ignored by it. */
+    @Volatile var transmitWifi: (List<Outbound>) -> Unit = {}
     @Volatile var onArrival: () -> Unit = {}
 
     init {
@@ -88,6 +74,7 @@ class Engine(private val context: Context, val settings: Settings) {
         NodeConfig(routing = Routing.Epidemic, lifetimeMs = it.expiryHours * NodeConfig.HOUR, storageCapBytes = it.storageCapMb * 1024L * 1024)
     }
 
+    private fun sendOut(frames: List<Outbound>) { if (frames.isNotEmpty()) { transmit(frames); transmitWifi(frames) } }
     private suspend fun <T> work(block: () -> T): T = withContext(thread) { block() }
     private fun requireOpen() = open ?: throw LockedException()
     private fun changed() { revisionFlow.update { it + 1 } }
@@ -159,7 +146,7 @@ class Engine(private val context: Context, val settings: Settings) {
         val vault = Vault(Identity.fromSecretBytes(checkNotNull(store.loadIdentity())), store)
         failedAt.forEach { store.appendSecurityEvent(SecurityEvent(it, SecurityEventType.UNLOCK_FAILED, null)) }
         open = Open(key, db, vault, ContactBook(crypto, vault, System::currentTimeMillis))
-        transmit(node.unlock(vault))
+        sendOut(node.unlock(vault))
         stageFlow.value = Stage.UNLOCKED
         changed()
     }
@@ -187,7 +174,7 @@ class Engine(private val context: Context, val settings: Settings) {
     suspend fun send(contactId: String, text: String) = work {
         requireOpen()
         val (_, frames) = node.send(contactId, text)
-        transmit(frames)
+        sendOut(frames)
         changed()
     }
 
@@ -220,20 +207,32 @@ class Engine(private val context: Context, val settings: Settings) {
 
     // ---- network ----
 
-    fun peerConnected(alias: String) = scope.launch { transmit(node.onConnected(alias)); refreshMesh() }
-    fun peerGone(alias: String) = scope.launch { transmit(node.onDisconnected(alias)); refreshMesh() }
-    fun received(alias: String, bytes: ByteArray) = scope.launch { transmit(node.onFrame(alias, bytes)) }
-    fun tick() = scope.launch { transmit(node.tick()); refreshMesh() }
+    fun peerConnected(alias: String) = scope.launch { sendOut(node.onConnected(alias)); refreshMesh() }
+    fun peerGone(alias: String) = scope.launch { sendOut(node.onDisconnected(alias)); refreshMesh() }
+    fun received(alias: String, bytes: ByteArray) = scope.launch { sendOut(node.onFrame(alias, bytes)) }
+    fun tick() = scope.launch { sendOut(node.tick()); refreshMesh() }
     suspend fun hasCargo() = work { relay.offerable(System.currentTimeMillis()).isNotEmpty() }
 
-    fun meshChanged(running: Boolean, searching: Boolean, nearby: List<String>, connected: Set<String>, problem: String?) =
-        meshFlow.update { it.copy(running = running, searching = searching, nearby = nearby, connected = connected, problem = problem) }
+    /** What one kind of link sees: Nearby Connections, or the shared Wi-Fi. */
+    data class Radio(val searching: Boolean = false, val nearby: List<String> = emptyList(), val connected: Set<String> = emptySet(), val problem: String? = null)
+    private var direct = Radio()
+    private var wifi = Radio()
+
+    @Synchronized fun meshChanged(running: Boolean, radio: Radio) { direct = radio; showRadios(running) }
+    @Synchronized fun wifiChanged(running: Boolean, radio: Radio) { wifi = radio; showRadios(running) }
+
+    private fun showRadios(running: Boolean) = meshFlow.update {
+        val wifiWorks = wifi.searching && wifi.problem == null || wifi.connected.isNotEmpty()
+        it.copy(running = running, searching = direct.searching || wifiWorks, nearby = direct.nearby + wifi.nearby, connected = direct.connected + wifi.connected,
+            problem = direct.problem.takeIf { !wifiWorks },
+            note = if (direct.problem != null && wifiWorks) "Only devices on the same Wi-Fi can be found. ${direct.problem}" else null)
+    }
 
     private fun refreshMesh() { val n = relay.carriedForOthers(System.currentTimeMillis()); meshFlow.update { it.copy(carried = n) } }
 
     /** Runs from WorkManager. Needs no unlock. */
     suspend fun retention() = work {
-        transmit(node.tick())
+        sendOut(node.tick())
         relay.purgeEncounters(System.currentTimeMillis() - 30 * 24 * NodeConfig.HOUR)
         refreshMesh()
     }

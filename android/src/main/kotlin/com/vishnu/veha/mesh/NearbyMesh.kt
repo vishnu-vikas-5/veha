@@ -172,7 +172,7 @@ class NearbyMesh(private val context: Context, private val engine: Engine, priva
 
     private fun noticed() { lastNeighbourAt = SystemClock.elapsedRealtime(); publish(true) }
     private fun linkedAliases() = linked.keys.mapNotNull { seen[it]?.alias }.toSet()
-    private fun publish(running: Boolean) = engine.meshChanged(running, searching, seen.values.map { it.alias }.distinct(), linkedAliases(), problem.takeIf { running })
+    private fun publish(running: Boolean) = engine.meshChanged(running, Engine.Radio(searching, seen.values.map { it.alias }.distinct(), linkedAliases(), problem.takeIf { running }))
 
     private companion object {
         const val SERVICE = "com.vishnu.veha.mesh.v1"

@@ -3,7 +3,6 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     alias(libs.plugins.kotlin.jvm)
     `java-library`
-    `java-test-fixtures`
 }
 
 java {
@@ -19,11 +18,7 @@ dependencies {
     compileOnly(libs.lazysodium.java)
     compileOnly(libs.jna)
 
-    testFixturesApi(libs.lazysodium.java)
-    testFixturesApi(libs.jna)
-    testFixturesApi(libs.sqlite.jdbc)
-    testFixturesRuntimeOnly(libs.slf4j.nop)
-
+    testImplementation(project(":jvm"))
     testImplementation(platform(libs.junit.bom))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

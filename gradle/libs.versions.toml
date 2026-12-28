@@ -5,6 +5,7 @@ jna = "5.19.1"
 sqliteJdbc = "3.55.0.0"
 junit = "6.1.3"
 slf4j = "2.0.20"
+sqliteCipher = "3.53.4.2"
 agp = "9.5.3"
 ksp = "2.3.16"
 composeBom = "2026.06.01"
@@ -17,6 +18,9 @@ work = "2.12.0"
 biometric = "1.1.0"
 nearby = "19.3.0"
 fragment = "1.8.9"
+composeDesktop = "1.13.0"
+zxingCore = "3.6.0"
+coroutines = "1.11.0"
 zxing = "4.3.0"
 robolectric = "4.18.1"
 roborazzi = "1.84.0"
@@ -25,6 +29,10 @@ roborazzi = "1.84.0"
 lazysodium-java = { module = "com.goterl:lazysodium-java", version.ref = "lazysodium" }
 jna = { module = "net.java.dev.jna:jna", version.ref = "jna" }
 sqlite-jdbc = { module = "org.xerial:sqlite-jdbc", version.ref = "sqliteJdbc" }
+sqlite-cipher = { module = "io.github.willena:sqlite-jdbc", version.ref = "sqliteCipher" }
+zxing-core = { module = "com.google.zxing:core", version.ref = "zxingCore" }
+zxing-javase = { module = "com.google.zxing:javase", version.ref = "zxingCore" }
+coroutines-swing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing", version.ref = "coroutines" }
 slf4j-nop = { module = "org.slf4j:slf4j-nop", version.ref = "slf4j" }
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 lazysodium-android = { module = "com.goterl:lazysodium-android", version.ref = "lazysodium" }
@@ -48,6 +56,7 @@ roborazzi-compose = { module = "io.github.takahirom.roborazzi:roborazzi-compose"
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+compose-desktop = { id = "org.jetbrains.compose", version.ref = "composeDesktop" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 roborazzi = { id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

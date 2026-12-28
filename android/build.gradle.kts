@@ -39,8 +39,12 @@ android {
 
 ksp { arg("room.schemaLocation", "$projectDir/schemas") }
 
+// Screens and models shared with the laptop app.
+android.sourceSets["main"].kotlin.directories += "../shared/src"
+
 dependencies {
     implementation(project(":core"))
+    implementation(project(":lan"))
     implementation(variantOf(libs.lazysodium.android) { artifactType("aar") })
     implementation(variantOf(libs.jna) { artifactType("aar") })
 

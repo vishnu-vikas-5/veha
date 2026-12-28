@@ -8,4 +8,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 
-include(":core", ":sim", ":android")
+include(":core", ":jvm", ":lan", ":sim", ":android", ":desktop")

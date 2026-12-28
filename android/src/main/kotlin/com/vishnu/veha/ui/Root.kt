@@ -201,7 +201,7 @@ private fun Main(engine: Engine, finger: Fingerprint) {
                             }
                             Tab.CONTACTS -> {
                                 val contacts by produceState<List<Contact>?>(null, revision) { value = engine.contacts() }
-                                contacts?.let { ContactsScreen(it, { id -> open(Screen.Chat(id)) }, { id -> open(Screen.Verify(id)) }, { open(Screen.MyCode) }, { open(Screen.Scan(null)) }) }
+                                contacts?.let { ContactsScreen(it, onChat = { id -> open(Screen.Chat(id)) }, onVerify = { id -> open(Screen.Verify(id)) }, onMyCode = { open(Screen.MyCode) }, onScan = { open(Screen.Scan(null)) }) }
                             }
                             Tab.SETTINGS -> SettingsScreen(prefs, finger.available, { engine.settings.update(it) },
                                 { on -> if (on) finger.enable {} else scope.launch { engine.disableFingerprint() } },
@@ -218,11 +218,13 @@ private fun Main(engine: Engine, finger: Fingerprint) {
                 }
                 is Screen.Verify -> {
                     val v by produceState<Verification?>(null, revision) { value = engine.verification(screen.id) }
-                    v?.let { VerifyScreen(it, ::back, { scope.launch { engine.markVerified(screen.id) } }, { open(Screen.Scan(screen.id)) }) }
+                    v?.let { VerifyScreen(it, onBack = ::back, onMatch = { scope.launch { engine.markVerified(screen.id) } }, onRescan = { open(Screen.Scan(screen.id)) }) }
                 }
                 Screen.MyCode -> {
                     val card by produceState<String?>(null) { value = engine.myCard() }
-                    MyCodeScreen(prefs.name, card, ::back) { back(); open(Screen.Scan(null)) }
+                    MyCodeScreen(prefs.name, card, ::back, copyLabel = "Send as text", onCopy = {
+                        card?.let { context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, it), null)) }
+                    }) { back(); open(Screen.Scan(null)) }
                 }
                 is Screen.Scan -> {
                     var message by remember { mutableStateOf<String?>(null) }
