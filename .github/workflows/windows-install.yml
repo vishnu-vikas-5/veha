@@ -1,0 +1,38 @@
+name: Windows install check
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Download, unblock, install and open the released app
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force "$HOME\Downloads" | Out-Null
+          $file = "$HOME\Downloads\Veha-0.2-windows.exe"
+          Invoke-WebRequest "https://github.com/vishnu-vikas-5/veha/releases/download/v0.2/Veha-0.2-windows.exe" -OutFile $file
+          # Browsers add this mark, which is what makes Windows warn.
+          Set-Content -Path $file -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3"
+          "marked: $([bool](Get-Item $file -Stream Zone.Identifier -ErrorAction SilentlyContinue))"
+          Unblock-File "$HOME\Downloads\Veha-0.2-windows*.exe"
+          $still = [bool](Get-Item $file -Stream Zone.Identifier -ErrorAction SilentlyContinue)
+          "still marked after the command: $still"
+          if ($still) { throw "the unblock command did not work" }
+          $p = Start-Process $file -ArgumentList '/quiet' -PassThru -Wait
+          "installer exit code: $($p.ExitCode)"
+          $app = Get-ChildItem "$env:LOCALAPPDATA", "$env:ProgramFiles" -Filter Veha.exe -Recurse -Depth 3 -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $app) { throw "Veha.exe was not installed" }
+          "installed at: $($app.FullName)"
+          $run = Start-Process $app.FullName -PassThru
+          Start-Sleep 15
+          $open = Get-Process Veha -ErrorAction SilentlyContinue
+          if (-not $open) { throw "Veha closed by itself" }
+          "running, window title: $(($open | Where-Object MainWindowTitle | Select-Object -First 1).MainWindowTitle)"
+          Get-ChildItem "$env:APPDATA\Veha" -Force | Select-Object -ExpandProperty Name
+          $open | Stop-Process -Force
