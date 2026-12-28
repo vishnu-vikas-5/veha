@@ -1,25 +1,36 @@
 # Veha
 
-Offline, multi-hop, end-to-end encrypted messaging for Android. Messages hop from
-phone to phone with no internet, router or server. The name comes from the Latin
+An offline messaging app for Android. Messages hop from phone to phone, encrypted end
+to end, with no internet, router, server or phone number. The name comes from the Latin
 *veho*, "I carry".
 
-**Status: stage 1 of 5.** The core library, simulator and replay viewer exist.
-There is no Android app yet, and nothing has run on real phones. The cryptography
-uses libsodium, but the design has had no independent security review.
+**Status:** the app builds and its screens are tested on a computer. **It has not been
+run on real phones yet.** Radio, background service, Keystore, fingerprint and the
+encrypted database files are marked untested below. The security design has had no
+independent review.
 
-## Layout
+## How it works
 
-| Folder | What it is |
-|---|---|
-| `core` | Pure Kotlin: envelope, encryption, relaying, storage interfaces. No Android dependencies. |
-| `sim` | Runs many real core nodes on a virtual clock and compares routing methods. |
-| `results` | Output of the last simulator run, including `replay.html`. |
-| `docs/DESIGN.md` | Decisions, message format, and what relays can still learn. |
+You add someone by scanning each other's code in person. When you send a message, your
+phone seals it for them and hands copies to Veha phones nearby. Those phones carry it on
+and pass it along until one meets the recipient. Carriers cannot read it. A sealed
+receipt finds its way back to you.
 
-## Run it
+Your phone knows only about its own handoff until that receipt arrives. So Veha shows
+"Relayed · 1 hop", then the full count once delivered.
 
-Needs JDK 21 or newer.
+## Build
+
+Needs JDK 21 or newer and the Android SDK (platform 36).
+
+```bash
+./gradlew :android:assembleDebug
+```
+
+The app needs Android 10 or newer and **Google Play Services**, which provides Nearby
+Connections. It does not request the internet permission.
+
+## Test
 
 ```bash
 ./gradlew test
@@ -29,17 +40,49 @@ Needs JDK 21 or newer.
 ./gradlew :sim:run
 ```
 
-The second command rewrites `results/` using 10 seeds. Open `results/replay.html`
-in a browser. It works with no network. For fewer seeds or one scenario:
-
 ```bash
-./gradlew :sim:run --args="3 bridge"
+./gradlew :android:connectedDebugAndroidTest
 ```
 
-The JVM SQLite stores are for tests and are **not encrypted**. The Android app will
-use an encrypted database.
+The first runs the core, simulator and interface tests. The second compares routing
+methods and writes `results/`, including `replay.html`. The third needs a phone or
+emulator and **erases Veha's data on it**.
+
+| Part | Tested on a computer | Needs a real phone |
+|---|---|---|
+| Encryption, signatures, relaying, limits, receipts | Yes | |
+| PIN vault, lockout, backup | Yes | Keystore binding |
+| Database queries and tables | Yes, unencrypted | SQLCipher encryption |
+| Screens, Tamil text, contrast, touch sizes | Yes | Fingerprint, camera |
+| Nearby Connections, background service, battery | | All of it |
+
+## Folders
+
+| Folder | What it is |
+|---|---|
+| `core` | Kotlin library with no Android code: messages, encryption, relaying, storage |
+| `sim` | Runs many real core nodes on a virtual clock |
+| `android` | The app. `android/screenshots` shows every screen. |
+| `docs` | [Design](docs/DESIGN.md), [hardware test](docs/HARDWARE_TEST.md), [battery guide](docs/MEASURING_BATTERY.md) |
+
+Read the [threat model](THREAT_MODEL.md) before trusting Veha with anything important.
+
+## Why there is no iPhone version
+
+iOS suspends apps soon after they leave the screen and does not allow a permanent
+background relay. Background Bluetooth is limited: advertising changes form and other
+devices can miss it. When last checked, Google's Nearby Connections on iOS worked over a
+shared Wi-Fi network, not
+the direct links Veha needs. An iPhone could take part while the app is
+open, but it could not carry messages in a pocket, which is the whole idea.
+
+## Not included
+
+Group chats, files, photos, voice and desktop versions. An online account with encrypted
+backup on Supabase is a possible later stage. It has not been started, and it would hold
+only encrypted data.
 
 ## Fonts
 
-The replay viewer embeds Sora and Inter under the SIL Open Font License. The
-licences are in `sim/src/main/resources/fonts`.
+Plus Jakarta Sans and Noto Sans Tamil are bundled under the SIL Open Font License. The
+licences are in `android/src/main/assets/licenses` and `sim/src/main/resources/fonts`.

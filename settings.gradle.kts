@@ -1,7 +1,11 @@
+pluginManagement {
+    repositories { google(); mavenCentral(); gradlePluginPortal() }
+}
+
 rootProject.name = "veha"
 
 dependencyResolutionManagement {
-    repositories { mavenCentral() }
+    repositories { google(); mavenCentral() }
 }
 
-include(":core", ":sim")
+include(":core", ":sim", ":android")

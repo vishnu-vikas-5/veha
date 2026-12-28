@@ -85,4 +85,18 @@ carried space loses its oldest envelope. My own messages, and messages addressed
 to me, are never evicted. If they fill the cap, new sends fail with a clear error
 and new relay traffic is refused.
 
+**The app uses epidemic routing.** In the simulator it delivered everything, while
+spray-and-wait stranded messages whenever phones stayed still.
+
 **Receipts** are ordinary sealed messages, so relays cannot tell them apart.
+
+## Search schedule
+
+Search windows start at fixed clock minutes on every phone, and longer periods are
+multiples of shorter ones. Two phones that have never met therefore search at the same
+time. A test checks every pair of schedules with clocks 10 seconds apart.
+
+## Fourth status
+
+A message whose envelope ran out of time shows "Expired". The three statuses in the
+brief have no honest word for that case.

@@ -1,0 +1,10 @@
+<resources>
+    <color name="cream">#FFF0DE</color>
+    <color name="dark_cocoa">#483432</color>
+    <style name="Theme.Veha" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/cream</item>
+        <item name="android:colorAccent">@color/dark_cocoa</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

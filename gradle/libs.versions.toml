@@ -5,6 +5,21 @@ jna = "5.19.1"
 sqliteJdbc = "3.55.0.0"
 junit = "6.1.3"
 slf4j = "2.0.20"
+agp = "9.5.3"
+ksp = "2.3.16"
+composeBom = "2026.06.01"
+activity = "1.13.1"
+coreKtx = "1.18.0"
+lifecycle = "2.10.0"
+room = "2.8.5"
+sqlcipher = "4.22.0"
+work = "2.12.0"
+biometric = "1.1.0"
+nearby = "19.3.0"
+fragment = "1.8.9"
+zxing = "4.3.0"
+robolectric = "4.18.1"
+roborazzi = "1.84.0"
 
 [libraries]
 lazysodium-java = { module = "com.goterl:lazysodium-java", version.ref = "lazysodium" }
@@ -12,6 +27,27 @@ jna = { module = "net.java.dev.jna:jna", version.ref = "jna" }
 sqlite-jdbc = { module = "org.xerial:sqlite-jdbc", version.ref = "sqliteJdbc" }
 slf4j-nop = { module = "org.slf4j:slf4j-nop", version.ref = "slf4j" }
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
+lazysodium-android = { module = "com.goterl:lazysodium-android", version.ref = "lazysodium" }
+compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
+activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
+core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
+lifecycle-process = { module = "androidx.lifecycle:lifecycle-process", version.ref = "lifecycle" }
+lifecycle-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
+room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
+room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
+sqlcipher = { module = "net.zetetic:sqlcipher-android", version.ref = "sqlcipher" }
+fragment = { module = "androidx.fragment:fragment", version.ref = "fragment" }
+work = { module = "androidx.work:work-runtime", version.ref = "work" }
+biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }
+nearby = { module = "com.google.android.gms:play-services-nearby", version.ref = "nearby" }
+zxing = { module = "com.journeyapps:zxing-android-embedded", version.ref = "zxing" }
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = "roborazzi" }
+roborazzi-compose = { module = "io.github.takahirom.roborazzi:roborazzi-compose", version.ref = "roborazzi" }
 
 [plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+roborazzi = { id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
