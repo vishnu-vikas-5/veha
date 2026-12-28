@@ -53,7 +53,8 @@ Homebrew's:
 ```
 
 Each system builds only its own installer: `packageDmg` on a Mac, `packageExe` on Windows,
-`packageDeb` on Linux. GitHub builds the Windows one (`.github/workflows/windows.yml`). The Linux build has
+`packageDeb` on Linux. GitHub builds the Windows one (`windows.yml`) and
+checks that it installs and opens (`windows-install.yml`). The Linux build has
 not been tried. The Mac app is not
 signed by Apple, so other Macs warn before opening it.
 

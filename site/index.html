@@ -161,10 +161,10 @@ try { if (!sessionStorage.veha && !matchMedia('(prefers-reduced-motion: reduce)'
 <details><summary>How to install</summary><ol><li>Open the downloaded APK.</li><li>If Android asks, allow your browser to install this app. You can turn that off again afterwards.</li><li>Open Veha, create your identity and choose a PIN.</li></ol></details>
 <a class="btn" href="https://github.com/vishnu-vikas-5/veha/releases/download/v0.2/Veha-0.2-android.apk">Download APK, 35 MB</a></article>
 <article class="in" style="--i:2" data-os="mac"><svg viewBox="0 0 60 60" fill="none" stroke="#483432" stroke-width="4" aria-hidden="true"><rect x="10" y="12" width="40" height="28" rx="5" fill="#96C1C5"/><path d="M4 48h52" stroke-linecap="round"/></svg><h3>Mac</h3><p>Apple Silicon Macs (M1 or newer).</p>
-<details><summary>How to install</summary><ol><li>Open the DMG and drag Veha to Applications.</li><li>Veha is not signed with Apple yet, so macOS blocks it. To unblock it, open Terminal, paste this and press Return:<div class="cmd"><code id="unblock">xattr -dr com.apple.quarantine /Applications/Veha.app</code><button type="button" id="copy">Copy</button></div>It removes the download block from Veha only. If you prefer not to use Terminal, open Veha once, then go to System Settings, Privacy &amp; Security, and choose Open Anyway.</li><li>Open Veha and allow access to devices on your local network. Veha needs it to find others.</li></ol></details>
+<details><summary>How to install</summary><ol><li>Open the DMG and drag Veha to Applications.</li><li>Veha is not signed with Apple yet, so macOS blocks it. To unblock it, open Terminal, paste this and press Return:<div class="cmd"><code>xattr -dr com.apple.quarantine /Applications/Veha.app</code><button type="button">Copy</button></div>It removes the download block from Veha only. If you prefer not to use Terminal, open Veha once, then go to System Settings, Privacy &amp; Security, and choose Open Anyway.</li><li>Open Veha and allow access to devices on your local network. Veha needs it to find others.</li></ol></details>
 <a class="btn" href="https://github.com/vishnu-vikas-5/veha/releases/download/v0.2/Veha-0.2-mac-apple-silicon.dmg">Download DMG, 80 MB</a></article>
 <article class="in" style="--i:3" data-os="windows"><svg viewBox="0 0 60 60" fill="none" stroke="#483432" stroke-width="4" aria-hidden="true"><rect x="7" y="9" width="46" height="32" rx="5" fill="#96C1C5"/><path d="M30 41v10M18 53h24" stroke-linecap="round"/></svg><h3>Windows</h3><p>64-bit Windows 10 or 11.</p>
-<details><summary>How to install</summary><ol><li>Open the installer.</li><li>Windows may say it does not know this app, because it is not signed yet. Choose More info, then Run anyway.</li><li>If the firewall asks, allow Veha on private networks.</li></ol></details>
+<details><summary>How to install</summary><ol><li>Download the installer and keep it in your Downloads folder.</li><li>Veha is not signed yet, so Windows warns about it. To unblock it, open PowerShell from the Start menu, paste this and press Enter:<div class="cmd"><code>Unblock-File "$HOME\Downloads\Veha-0.2-windows*.exe"</code><button type="button">Copy</button></div>It removes the download block from this installer only. If you prefer not to use PowerShell, open the installer, choose More info, then Run anyway.</li><li>Open the installer, then start Veha.</li><li>If the firewall asks, allow Veha on private networks.</li></ol></details>
 <a class="btn" href="https://github.com/vishnu-vikas-5/veha/releases/download/v0.2/Veha-0.2-windows.exe">Download EXE, 80 MB</a></article>
 </div>
 <p class="sum in" style="--i:4">Only install Veha from this page or its GitHub. <a href="https://github.com/vishnu-vikas-5/veha/releases/tag/v0.2">Compare the SHA-256 checksums</a> if you want to be sure.</p>
@@ -228,13 +228,14 @@ try { if (!sessionStorage.veha && !matchMedia('(prefers-reduced-motion: reduce)'
     };
     requestAnimationFrame(step);
   }
-  const copy = document.getElementById('copy');
-  copy.onclick = async () => {
-    const code = document.getElementById('unblock');
-    try { await navigator.clipboard.writeText(code.textContent); copy.textContent = 'Copied'; }
-    catch { getSelection().selectAllChildren(code); copy.textContent = 'Selected, press Command C'; }
-    setTimeout(() => copy.textContent = 'Copy', 2500);
-  };
+  document.querySelectorAll('.cmd').forEach(box => {
+    const code = box.querySelector('code'), copy = box.querySelector('button');
+    copy.onclick = async () => {
+      try { await navigator.clipboard.writeText(code.textContent); copy.textContent = 'Copied'; }
+      catch { getSelection().selectAllChildren(code); copy.textContent = 'Selected, now copy it'; }
+      setTimeout(() => copy.textContent = 'Copy', 2500);
+    };
+  });
   // Offer the right file first. Nothing is recorded or sent.
   const ua = navigator.userAgent, os = /Android/.test(ua) ? 'android' : /iPhone|iPad/.test(ua) ? '' : /Mac/.test(ua) ? 'mac' : /Windows/.test(ua) ? 'windows' : '';
   const card = os && document.querySelector(`[data-os=${os}]`);
