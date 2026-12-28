@@ -96,6 +96,18 @@ Search windows start at fixed clock minutes on every phone, and longer periods a
 multiples of shorter ones. Two phones that have never met therefore search at the same
 time. A test checks every pair of schedules with clocks 10 seconds apart.
 
+## Two kinds of link
+
+| | Nearby Connections | Shared Wi-Fi (`lan`) |
+|---|---|---|
+| Between | Phones | Phones and laptops |
+| Needs | Google Play Services | The same Wi-Fi or hotspot |
+| Finds others by | Google's service | A small local announcement every 3 seconds, by multicast and broadcast |
+
+Both carry the same frames into the same node, so a message can cross from one to the
+other. On phones the Wi-Fi link runs only during search windows, and closes after 20 quiet
+seconds. Links have no encryption of their own; envelopes protect themselves.
+
 ## Fourth status
 
 A message whose envelope ran out of time shows "Expired". The three statuses in the

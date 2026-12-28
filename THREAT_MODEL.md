@@ -91,6 +91,29 @@ Whoever holds it can read and send as you until auto-lock (1 minute after leavin
 app by default). Use "Lock now", or choose "At once". While unlocked, keys are in
 memory, so malware with full control of the phone can read everything.
 
+## Shared Wi-Fi
+
+Phones and laptops on the same network announce themselves every few seconds and connect
+directly. Anyone on that network can see that Veha is in use, from which address, and can
+collect sealed envelopes. They cannot read messages. A public Wi-Fi's owner can block Veha
+or watch who connects to whom.
+
+The Android app now holds the internet permission, which Android requires for any network
+connection. Veha contacts no server, but Android itself no longer guarantees that. An
+earlier version could make that promise.
+
+## Laptops
+
+- There is no Keystore, so a passphrase of at least 12 characters replaces the PIN. It is
+  stretched with Argon2id using 256 MB. Someone who copies the files can guess offline for
+  as long as they like, so a weak passphrase will fall.
+- Both databases stay closed until the passphrase is entered. After "Lock now" the chats
+  are closed again, but the relay database stays open so that messages keep moving.
+- The display name and settings are not encrypted.
+- Other programs running under your account can read Veha's memory while it is unlocked.
+- Codes can be pasted as text. A code sent through someone else could be swapped, so a new
+  contact stays "not verified" until you compare the 60 digits.
+
 ## Backups
 
 A backup file is only as strong as its passphrase. It is stretched with Argon2id, but

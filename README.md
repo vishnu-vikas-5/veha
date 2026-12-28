@@ -1,12 +1,12 @@
 # Veha
 
-An offline messaging app for Android. Messages hop from phone to phone, encrypted end
+An offline messaging app for Android phones and for laptops. Messages hop from phone to phone, encrypted end
 to end, with no internet, router, server or phone number. The name comes from the Latin
 *veho*, "I carry".
 
-**Status:** the app runs on an Android 16 emulator. **It has not been run on real phones
-yet, and sending over the radio is untested.** The security design has had no
-independent review.
+**Status:** the phone app runs on an Android 16 emulator, and the laptop app on a Mac.
+**Nothing has run on real phones yet, and sending between phones is untested.** The
+security design has had no independent review.
 
 ## How it works
 
@@ -26,8 +26,33 @@ Needs JDK 21 or newer and the Android SDK (platform 36).
 ./gradlew :android:assembleDebug
 ```
 
-The app needs Android 10 or newer and **Google Play Services**, which provides Nearby
-Connections. It does not request the internet permission.
+The phone app needs Android 10 or newer. Finding phones directly needs **Google Play
+Services**, which provides Nearby Connections. Without it, only devices on the same Wi-Fi
+or hotspot are found.
+
+Veha uses no server. It does hold Android's internet permission, because Android asks for
+it even for connections that stay on your own Wi-Fi.
+
+## Laptop app
+
+```bash
+./gradlew :desktop:run
+```
+
+Laptops reach other devices over the **same Wi-Fi or hotspot**; the internet can be down.
+They have no Nearby Connections, so a laptop and a phone with no shared network cannot talk
+directly. A laptop carries messages for others only while Veha is open.
+
+To make an installer to share, use a standard JDK 21 such as Eclipse Temurin, not
+Homebrew's:
+
+```bash
+./gradlew :desktop:packageDmg -Pveha.jdk=/path/to/jdk
+```
+
+Each system builds only its own installer: `packageDmg` on a Mac, `packageMsi` on Windows,
+`packageDeb` on Linux. The Windows and Linux builds have not been tried. The Mac app is not
+signed by Apple, so other Macs warn before opening it.
 
 ## Test
 
@@ -58,12 +83,20 @@ emulator and **erases Veha's data on it**.
 | Camera scanner | | Opens; no code scanned | Untested |
 | Background service, start after reboot | | Starts | Untested |
 | Nearby Connections, hops, battery | | Not possible | **Untested** |
+| Shared Wi-Fi link | Tested, including a hop through a third laptop | Not tried | **Untested** |
+
+The laptop tests run whole apps over the computer's real network. Typing a passphrase into
+the packaged Mac app has not been checked by a test.
 
 ## Folders
 
 | Folder | What it is |
 |---|---|
 | `core` | Kotlin library with no Android code: messages, encryption, relaying, storage |
+| `shared` | Screens and models used by both apps |
+| `lan` | The shared Wi-Fi link |
+| `jvm` | Encrypted database and libsodium for computers |
+| `desktop` | The laptop app. `desktop/screenshots` shows it. |
 | `sim` | Runs many real core nodes on a virtual clock |
 | `android` | The app. `android/screenshots` shows every screen. |
 | `docs` | [Design](docs/DESIGN.md), [hardware test](docs/HARDWARE_TEST.md), [battery guide](docs/MEASURING_BATTERY.md) |
@@ -81,7 +114,7 @@ open, but it could not carry messages in a pocket, which is the whole idea.
 
 ## Not included
 
-Group chats, files, photos, voice and desktop versions. An online account with encrypted
+Group chats, files, photos and voice. An online account with encrypted
 backup on Supabase is a possible later stage. It has not been started, and it would hold
 only encrypted data.
 

@@ -51,7 +51,7 @@ compose.desktop {
             packageName = "Veha"
             packageVersion = "1.0.0"
             description = "Messages that hop, offline."
-            modules("java.sql", "java.naming", "jdk.unsupported")
+            modules("java.instrument", "java.sql", "java.naming", "jdk.unsupported")
             macOS {
                 bundleID = "com.vishnu.veha.desktop"
                 iconFile = file("icons/veha.icns")
