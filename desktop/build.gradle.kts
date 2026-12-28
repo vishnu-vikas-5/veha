@@ -47,7 +47,7 @@ compose.desktop {
         providers.gradleProperty("veha.jdk").orNull?.let { javaHome = it }
         jvmArgs("--enable-native-access=ALL-UNNAMED", "-Xmx512m")
         nativeDistributions {
-            targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
+            targetFormats(TargetFormat.Dmg, TargetFormat.Exe, TargetFormat.Deb)
             packageName = "Veha"
             packageVersion = "1.0.0"
             description = "Messages that hop, offline."
@@ -58,6 +58,14 @@ compose.desktop {
                 infoPlist {
                     extraKeysRawXml = "<key>NSLocalNetworkUsageDescription</key><string>Veha finds other Veha devices on this network and passes messages to them directly. Nothing goes to the internet.</string>"
                 }
+            }
+            windows {
+                iconFile = file("icons/veha.ico")
+                menu = true
+                shortcut = true
+                perUserInstall = true
+                // Must never change, or updates install beside the old version.
+                upgradeUuid = "6b0c9f2e-5d0c-4a57-9a55-3f6b7a1d2c48"
             }
             linux { iconFile = file("icons/veha.png") }
         }

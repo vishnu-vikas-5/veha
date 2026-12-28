@@ -50,8 +50,9 @@ Homebrew's:
 ./gradlew :desktop:packageDmg -Pveha.jdk=/path/to/jdk
 ```
 
-Each system builds only its own installer: `packageDmg` on a Mac, `packageMsi` on Windows,
-`packageDeb` on Linux. The Windows and Linux builds have not been tried. The Mac app is not
+Each system builds only its own installer: `packageDmg` on a Mac, `packageExe` on Windows,
+`packageDeb` on Linux. GitHub builds the Windows one (`.github/workflows/windows.yml`). The Linux build has
+not been tried. The Mac app is not
 signed by Apple, so other Macs warn before opening it.
 
 ## Test

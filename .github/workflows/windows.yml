@@ -1,0 +1,33 @@
+name: Windows app
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  exe:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Test encryption, relaying and the laptop app on Windows
+        shell: bash
+        run: ./gradlew :core:test :jvm:test :desktop:test --console=plain
+      - name: Build the installer
+        shell: bash
+        run: ./gradlew :desktop:packageExe --console=plain
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-exe
+          path: desktop/build/compose/binaries/main/exe/*.exe
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: test-reports
+          path: "*/build/test-results/**/*.xml"
