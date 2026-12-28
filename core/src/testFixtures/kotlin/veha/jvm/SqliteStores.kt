@@ -69,7 +69,7 @@ class SqliteRelayStore(path: String = ":memory:") : RelayStore, AutoCloseable {
         db.update(
             RelaySql.INSERT, "digest" to item.digest.bytes, "messageId" to e.id.bytes, "relayPk" to e.relayPk,
             "envelope" to e.encode(), "size" to item.size, "receivedAt" to item.receivedAt, "expiresAt" to e.expiresAt,
-            "mine" to item.mine.int, "forMe" to item.forMe.int, "copies" to item.copies, "handoffs" to item.handoffs,
+            "mine" to item.mine.int, "forMe" to if (item.opened) 2 else item.forMe.int, "copies" to item.copies, "handoffs" to item.handoffs,
         )
     }
     override fun get(digest: Id16) = db.query(RelaySql.GET, "digest" to digest.bytes, map = ::carried).firstOrNull()
@@ -119,7 +119,7 @@ class SqliteRelayStore(path: String = ":memory:") : RelayStore, AutoCloseable {
 
     private fun carried(r: ResultSet) = Carried(
         Id16(r.getBytes("digest")), checkNotNull(Envelope.decode(r.getBytes("envelope"))), r.getLong("received_at"),
-        r.getInt("mine") == 1, r.getInt("for_me") == 1, r.getInt("copies"), r.getInt("handoffs"), r.getInt("size"),
+        r.getInt("mine") == 1, r.getInt("for_me") == 1, r.getInt("copies"), r.getInt("handoffs"), r.getInt("size"), r.getInt("for_me") == 2,
     )
 }
 

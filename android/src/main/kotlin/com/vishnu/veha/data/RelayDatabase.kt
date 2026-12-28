@@ -27,7 +27,7 @@ class RelayRow(
     @ColumnInfo("received_at") val receivedAt: Long,
     @ColumnInfo("expires_at") val expiresAt: Long,
     val mine: Boolean,
-    @ColumnInfo("for_me") val forMe: Boolean,
+    @ColumnInfo("for_me") val forMe: Int,
     val copies: Int,
     val handoffs: Int,
 )
@@ -54,7 +54,7 @@ class EncounterRow(
 @Dao
 interface RelayDao {
     @Query(RelaySql.INSERT) fun insert(digest: ByteArray, messageId: ByteArray, relayPk: ByteArray, envelope: ByteArray, size: Int,
-        receivedAt: Long, expiresAt: Long, mine: Boolean, forMe: Boolean, copies: Int, handoffs: Int)
+        receivedAt: Long, expiresAt: Long, mine: Boolean, forMe: Int, copies: Int, handoffs: Int)
     @Query(RelaySql.GET) fun get(digest: ByteArray): RelayRow?
     @Query(RelaySql.OFFERABLE) fun offerable(now: Long): List<RelayRow>
     @Query(RelaySql.WAITING) fun waiting(): List<RelayRow>
@@ -91,7 +91,7 @@ class RoomRelayStore(private val db: RelayDatabase) : RelayStore {
 
     override fun insert(item: Carried) = item.envelope.let { e ->
         dao.insert(item.digest.bytes, e.id.bytes, e.relayPk, e.encode(), item.size, item.receivedAt, e.expiresAt,
-            item.mine, item.forMe, item.copies, item.handoffs)
+            item.mine, if (item.opened) 2 else if (item.forMe) 1 else 0, item.copies, item.handoffs)
     }
     override fun get(digest: Id16) = dao.get(digest.bytes)?.carried()
     override fun offerable(now: Long) = dao.offerable(now).map { it.carried() }
@@ -120,5 +120,5 @@ class RoomRelayStore(private val db: RelayDatabase) : RelayStore {
 
     private fun <T> inTransaction(block: () -> T): T = db.runInTransaction(java.util.concurrent.Callable { block() })
     private fun RelayRow.carried() = Carried(Id16(digest), checkNotNull(Envelope.decode(envelope)) { "stored envelope is damaged" },
-        receivedAt, mine, forMe, copies, handoffs, size)
+        receivedAt, mine, forMe == 1, copies, handoffs, size, forMe == 2)
 }

@@ -32,11 +32,11 @@ fun WelcomeScreen(onStart: () -> Unit, onRestore: () -> Unit) = Column(Modifier.
 
 @Composable
 fun NameScreen(restoring: Boolean, fileChosen: Boolean, message: String?, onBack: () -> Unit, onPickFile: () -> Unit, onNext: (String, String) -> Unit) =
-    Column(Modifier.fillMaxSize().background(Veha.Cream).imePadding().verticalScroll(rememberScrollState())) {
+    Column(Modifier.fillMaxSize().background(Veha.Cream).imePadding()) {
         BackBar(if (restoring) "Restore" else "Your name", onBack)
         var name by remember { mutableStateOf("") }
         var pass by remember { mutableStateOf("") }
-        Column(Modifier.padding(20.dp, 8.dp), Arrangement.spacedBy(14.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(20.dp, 8.dp), Arrangement.spacedBy(14.dp)) {
             T("People you meet will see this name when they scan your code. You can use any name.", 15.sp, Veha.Cocoa)
             Field(name, { if (it.toByteArray().size <= 120) name = it }, "Name", Modifier.fillMaxWidth(), keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Words))
             if (restoring) {

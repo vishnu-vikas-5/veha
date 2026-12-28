@@ -38,7 +38,7 @@ object MeshPermissions {
     fun granted(context: Context) = required.all { ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED }
 }
 
-/** Keeps relaying while the app is closed. Works with the app locked. UNTESTED on real phones. */
+/** Keeps relaying while the app is closed. Works with the app locked. Starts on an emulator; UNTESTED on real phones. */
 class MeshService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var mesh: NearbyMesh? = null

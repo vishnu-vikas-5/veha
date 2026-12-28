@@ -33,6 +33,8 @@ data class MeshState(
     val nearby: List<String> = emptyList(),
     val connected: Set<String> = emptySet(),
     val carried: Int = 0,
+    /** Why searching fails, in words for the user. Null when it works. */
+    val problem: String? = null,
 )
 
 /** The message the Mesh screen follows. [handedTo] is only ever my own direct handoff. */
@@ -224,8 +226,8 @@ class Engine(private val context: Context, val settings: Settings) {
     fun tick() = scope.launch { transmit(node.tick()); refreshMesh() }
     suspend fun hasCargo() = work { relay.offerable(System.currentTimeMillis()).isNotEmpty() }
 
-    fun meshChanged(running: Boolean, searching: Boolean, nearby: List<String>, connected: Set<String>) =
-        meshFlow.update { it.copy(running = running, searching = searching, nearby = nearby, connected = connected) }
+    fun meshChanged(running: Boolean, searching: Boolean, nearby: List<String>, connected: Set<String>, problem: String?) =
+        meshFlow.update { it.copy(running = running, searching = searching, nearby = nearby, connected = connected, problem = problem) }
 
     private fun refreshMesh() { val n = relay.carriedForOthers(System.currentTimeMillis()); meshFlow.update { it.copy(carried = n) } }
 

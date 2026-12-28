@@ -19,6 +19,8 @@ import kotlinx.coroutines.launch
 class VehaApp : Application() {
     lateinit var engine: Engine; private set
     @Volatile var inForeground = false; private set
+    /** True while Android's file picker is open for a backup, which is not leaving the app. */
+    @Volatile var choosingFile = false
 
     override fun onCreate() {
         super.onCreate()
@@ -59,7 +61,7 @@ class VehaApp : Application() {
             // The timer can be late if the phone slept, so check the clock as well.
             if (leftAt > 0 && SystemClock.elapsedRealtime() - leftAt >= limit()) engine.scope.launch { engine.lock() }
         }
-        private fun limit() = engine.settings.prefs.value.autoLockSeconds * 1000L
+        private fun limit() = (engine.settings.prefs.value.autoLockSeconds * 1000L).let { if (choosingFile) maxOf(it, 120_000L) else it }
     }
 
     companion object {

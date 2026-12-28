@@ -4,9 +4,8 @@ An offline messaging app for Android. Messages hop from phone to phone, encrypte
 to end, with no internet, router, server or phone number. The name comes from the Latin
 *veho*, "I carry".
 
-**Status:** the app builds and its screens are tested on a computer. **It has not been
-run on real phones yet.** Radio, background service, Keystore, fingerprint and the
-encrypted database files are marked untested below. The security design has had no
+**Status:** the app runs on an Android 16 emulator. **It has not been run on real phones
+yet, and sending over the radio is untested.** The security design has had no
 independent review.
 
 ## How it works
@@ -48,13 +47,17 @@ The first runs the core, simulator and interface tests. The second compares rout
 methods and writes `results/`, including `replay.html`. The third needs a phone or
 emulator and **erases Veha's data on it**.
 
-| Part | Tested on a computer | Needs a real phone |
-|---|---|---|
-| Encryption, signatures, relaying, limits, receipts | Yes | |
-| PIN vault, lockout, backup | Yes | Keystore binding |
-| Database queries and tables | Yes, unencrypted | SQLCipher encryption |
-| Screens, Tamil text, contrast, touch sizes | Yes | Fingerprint, camera |
-| Nearby Connections, background service, battery | | All of it |
+`EngineTest` needs a fresh install, so clear the app's data before running it.
+
+| Part | Computer | Emulator, Android 16 | Real phone |
+|---|---|---|---|
+| Encryption, relaying, limits, receipts | Tested | Tested | |
+| PIN, lockout, Keystore, fingerprint | Logic tested | Tested, simulated finger | Untested |
+| Encrypted databases, backup file | Queries tested | Tested | Untested |
+| Screens, Tamil text, contrast, touch sizes | Tested | Looked at | Untested |
+| Camera scanner | | Opens; no code scanned | Untested |
+| Background service, start after reboot | | Starts | Untested |
+| Nearby Connections, hops, battery | | Not possible | **Untested** |
 
 ## Folders
 

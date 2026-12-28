@@ -41,10 +41,10 @@ fun MeshScreen(state: MeshState, followed: Followed?, power: PowerMode, onTurnOn
         Column(Modifier.fillMaxWidth().padding(top = topInset(16.dp)), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                 Title("Mesh")
-                val t by loop(1800, running = state.running)
+                val t by loop(1800, running = state.running && state.problem == null)
                 Row(Modifier.heightIn(min = 34.dp).background(Veha.Dark, CircleShape).padding(horizontal = 14.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-                    Box(Modifier.size(8.dp).alpha(1 - 0.6f * swing(t)).background(if (state.running) Veha.Teal else Veha.Cocoa, CircleShape))
-                    T(if (!state.running) "Off" else if (state.searching) "Live" else "Resting", 13.sp, Veha.Cream, weight = Weight.Medium)
+                    Box(Modifier.size(8.dp).alpha(1 - 0.6f * swing(t)).background(if (state.running && state.problem == null) Veha.Teal else Veha.Cocoa, CircleShape))
+                    T(if (!state.running) "Off" else if (state.problem != null) "Not searching" else if (state.searching) "Live" else "Resting", 13.sp, Veha.Cream, weight = Weight.Medium)
                 }
             }
             Graph(state, followed)
@@ -53,7 +53,7 @@ fun MeshScreen(state: MeshState, followed: Followed?, power: PowerMode, onTurnOn
             Modifier.padding(16.dp, 20.dp).fillMaxWidth().background(Veha.Dark, RoundedCornerShape(28.dp)).padding(18.dp),
         ) {
             Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-                T(followed?.let { "Message to ${it.name}" } ?: if (state.running) "Ready to carry messages" else "Relaying is off", 15.sp, Veha.Cream, Modifier.weight(1f), Weight.Semi, lines = 1)
+                T(followed?.let { "Message to ${it.name}" } ?: if (state.problem != null) "Cannot carry messages yet" else if (state.running) "Ready to carry messages" else "Relaying is off", 15.sp, Veha.Cream, Modifier.weight(1f), Weight.Semi, lines = 1)
                 followed?.message?.let { StatusLine(if (it.status == DeliveryStatus.QUEUED) "Queued" else if (it.status == DeliveryStatus.EXPIRED) "Expired" else statusText(it.status, it.hops), it.status, ink = Veha.Teal) }
             }
             Row(Modifier.fillMaxWidth().padding(top = 16.dp), Arrangement.spacedBy(12.dp)) {
@@ -61,6 +61,7 @@ fun MeshScreen(state: MeshState, followed: Followed?, power: PowerMode, onTurnOn
                 Stat(state.carried.toString(), "Carried for others", Modifier.weight(1.25f))
                 Stat(power.label(), "Power mode", Modifier.weight(1f))
             }
+            state.problem?.let { T(it, 14.sp, Veha.Cream, Modifier.padding(top = 14.dp)) }
             if (!state.running) Pill("Turn on relaying", onTurnOn, Modifier.fillMaxWidth().padding(top = 18.dp), Veha.Teal, Veha.Dark)
         }
     }

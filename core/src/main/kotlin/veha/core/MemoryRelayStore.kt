@@ -14,7 +14,7 @@ class MemoryRelayStore : RelayStore {
     override fun get(digest: Id16) = items[digest]
     override fun offerable(now: Long) = items.values.filter { it.envelope.expiresAt > now }.sortedBy { it.receivedAt }
     override fun waitingForMe() = items.values.filter { it.forMe }.sortedBy { it.receivedAt }
-    override fun markOpened(digest: Id16) = update(digest) { copy(it, forMe = false) }
+    override fun markOpened(digest: Id16) = update(digest) { copy(it, forMe = false, opened = true) }
     override fun replaceEnvelope(digest: Id16, envelope: Envelope) = update(digest) { copy(it, envelope = envelope) }
     override fun recordHandoff(digest: Id16, copiesGiven: Int) =
         update(digest) { copy(it, copies = maxOf(1, it.copies - copiesGiven), handoffs = it.handoffs + 1) }
@@ -24,7 +24,7 @@ class MemoryRelayStore : RelayStore {
         items.values.filter { it.mine && it.envelope.id == messageId }.forEach { delete(it.digest) }
     override fun delete(digest: Id16) { items.remove(digest)?.let { bytes -= it.size } }
     override fun totalBytes() = bytes
-    override fun carriedForOthers(now: Long) = items.values.count { !it.protected && it.envelope.expiresAt > now }
+    override fun carriedForOthers(now: Long) = items.values.count { !it.protected && !it.opened && it.envelope.expiresAt > now }
     override fun evictionCandidate(): Id16? = items.values.filter { !it.protected }
         .groupBy { Id16(it.envelope.relayPk.copyOf(16)) to Id16(it.envelope.relayPk.copyOfRange(16, 32)) }.values
         .maxByOrNull { group -> group.sumOf { it.size } }
@@ -54,6 +54,6 @@ class MemoryRelayStore : RelayStore {
     }
 
     private fun update(digest: Id16, change: (Carried) -> Carried) { items.computeIfPresent(digest) { _, v -> change(v) } }
-    private fun copy(c: Carried, forMe: Boolean = c.forMe, copies: Int = c.copies, handoffs: Int = c.handoffs, envelope: Envelope = c.envelope) =
-        Carried(c.digest, envelope, c.receivedAt, c.mine, forMe, copies, handoffs, c.size)
+    private fun copy(c: Carried, forMe: Boolean = c.forMe, copies: Int = c.copies, handoffs: Int = c.handoffs, envelope: Envelope = c.envelope, opened: Boolean = c.opened) =
+        Carried(c.digest, envelope, c.receivedAt, c.mine, forMe, copies, handoffs, c.size, opened)
 }

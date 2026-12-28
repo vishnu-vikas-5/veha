@@ -59,7 +59,9 @@ class StoreTest {
             "waiting for me" to { s ->
                 val i = item(forMe = true); s.insert(i)
                 assertEquals(listOf(i.digest), s.waitingForMe().map { it.digest })
-                s.markOpened(i.digest); assertTrue(s.waitingForMe().isEmpty()); assertNotNull(s.get(i.digest))
+                assertEquals(0, s.carriedForOthers(t)); s.markOpened(i.digest); assertEquals(0, s.carriedForOthers(t))
+                assertTrue(s.get(i.digest)!!.opened); assertEquals(i.digest, s.evictionCandidate()); s.insert(item()); assertEquals(1, s.carriedForOthers(t))
+                assertTrue(s.waitingForMe().isEmpty()); assertNotNull(s.get(i.digest))
             },
             "tag keys and encounters" to { s ->
                 s.replaceTagKeys(listOf(TagKey("b", ByteArray(32), you.public), TagKey("a", ByteArray(32), me.public)))

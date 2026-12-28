@@ -5,6 +5,8 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import com.google.android.gms.common.ConnectionResult
+import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.gms.nearby.Nearby
 import com.google.android.gms.nearby.connection.AdvertisingOptions
 import com.google.android.gms.nearby.connection.ConnectionInfo
@@ -29,7 +31,7 @@ import java.security.SecureRandom
  * All state is touched on the main thread. UNTESTED on real phones.
  */
 @SuppressLint("MissingPermission") // MeshService checks permissions before starting this.
-class NearbyMesh(context: Context, private val engine: Engine, private val appOpen: () -> Boolean) {
+class NearbyMesh(private val context: Context, private val engine: Engine, private val appOpen: () -> Boolean) {
     private val client = Nearby.getConnectionsClient(context)
     private val main = Handler(Looper.getMainLooper())
 
@@ -43,6 +45,8 @@ class NearbyMesh(context: Context, private val engine: Engine, private val appOp
     private val connecting = HashSet<String>()
     private val synced = HashMap<String, Synced>()
     private var searching = false
+    private var problem: String? = null
+    private var retryAt = 0L
 
     var lastNeighbourAt: Long? = null; private set
     val busy get() = linked.isNotEmpty() || connecting.isNotEmpty()
@@ -60,17 +64,30 @@ class NearbyMesh(context: Context, private val engine: Engine, private val appOp
     }
 
     fun search(on: Boolean) {
-        if (on == searching) return
+        if (on == searching || (on && SystemClock.elapsedRealtime() < retryAt)) return
         searching = on
         if (on) {
             client.startAdvertising(myAlias, SERVICE, connections, AdvertisingOptions.Builder().setStrategy(Strategy.P2P_CLUSTER).setLowPower(false).build())
-                .addOnFailureListener { searching = false }
+                .addOnFailureListener { failed() }
             client.startDiscovery(SERVICE, discovery, DiscoveryOptions.Builder().setStrategy(Strategy.P2P_CLUSTER).build())
-                .addOnFailureListener { searching = false }
+                .addOnSuccessListener { problem = null; publish(true) }
+                .addOnFailureListener { failed() }
         } else {
             client.stopAdvertising()
             client.stopDiscovery()
         }
+        publish(true)
+    }
+
+    /** Says why instead of pretending to search, and tries again in half a minute. */
+    private fun failed() {
+        if (!searching) return
+        client.stopAdvertising()
+        client.stopDiscovery()
+        searching = false
+        retryAt = SystemClock.elapsedRealtime() + RETRY_SEARCH
+        val services = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context) == ConnectionResult.SUCCESS
+        problem = if (services) "Could not search. Check that Bluetooth and Wi-Fi are on." else "This phone needs Google Play Services to find others."
         publish(true)
     }
 
@@ -155,7 +172,7 @@ class NearbyMesh(context: Context, private val engine: Engine, private val appOp
 
     private fun noticed() { lastNeighbourAt = SystemClock.elapsedRealtime(); publish(true) }
     private fun linkedAliases() = linked.keys.mapNotNull { seen[it]?.alias }.toSet()
-    private fun publish(running: Boolean) = engine.meshChanged(running, searching, seen.values.map { it.alias }.distinct(), linkedAliases())
+    private fun publish(running: Boolean) = engine.meshChanged(running, searching, seen.values.map { it.alias }.distinct(), linkedAliases(), problem.takeIf { running })
 
     private companion object {
         const val SERVICE = "com.vishnu.veha.mesh.v1"
@@ -164,6 +181,7 @@ class NearbyMesh(context: Context, private val engine: Engine, private val appOp
         const val MAX_TRIES = 4
         const val HIGHER_WAITS = 6_000L
         const val RETRY = 5_000L
+        const val RETRY_SEARCH = 30_000L
         const val IDLE = 20_000L
         const val IDLE_OPEN = 120_000L
         const val RESYNC = 10 * 60_000L

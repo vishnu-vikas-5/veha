@@ -57,7 +57,7 @@ private fun Go(title: String, note: String, onClick: () -> Unit) = Row(
 fun SettingsScreen(
     p: Prefs, canFingerprint: Boolean, onChange: ((Prefs) -> Prefs) -> Unit, onFingerprint: (Boolean) -> Unit, onBattery: () -> Unit,
     onLog: () -> Unit, onBackup: () -> Unit, onLock: () -> Unit,
-) = Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+) = Column(Modifier.fillMaxSize()) {
     Hero {
         Title("Settings")
         Row(Modifier.fillMaxWidth().padding(top = 14.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
@@ -66,7 +66,7 @@ fun SettingsScreen(
             Pill("Lock now", onLock, fill = Veha.Dark, glyph = Glyph.Lock)
         }
     }
-    Column(Modifier.padding(20.dp, 14.dp)) {
+    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp, 14.dp)) {
         Choice("Power", "How often this phone looks for others while Veha is closed.",
             listOf(PowerMode.SAVER to "Low", PowerMode.BALANCED to "Auto", PowerMode.ALWAYS_ON to "High"), p.power) { v -> onChange { it.copy(power = v) } }
         Go("Let Veha run in the background", "Android may stop relaying to save battery unless you allow it.", onBattery)
@@ -109,7 +109,7 @@ fun LogScreen(events: List<SecurityEvent>, names: Map<String, String>, onBack: (
 }
 
 @Composable
-fun BackupScreen(busy: Boolean, message: String?, onBack: () -> Unit, onSave: (String) -> Unit) = Column(Modifier.fillMaxSize().background(Veha.Cream).imePadding().verticalScroll(rememberScrollState())) {
+fun BackupScreen(busy: Boolean, message: String?, onBack: () -> Unit, onSave: (String) -> Unit) = Column(Modifier.fillMaxSize().background(Veha.Cream).imePadding()) {
     BackBar("Save a backup", onBack)
     var one by remember { mutableStateOf("") }
     var two by remember { mutableStateOf("") }
@@ -118,7 +118,7 @@ fun BackupScreen(busy: Boolean, message: String?, onBack: () -> Unit, onSave: (S
         one != two -> "Type the same passphrase twice."
         else -> null
     }
-    Column(Modifier.padding(20.dp, 8.dp), Arrangement.spacedBy(14.dp)) {
+    Column(Modifier.verticalScroll(rememberScrollState()).padding(20.dp, 8.dp), Arrangement.spacedBy(14.dp)) {
         T("The file holds your identity, contacts and chats, encrypted with this passphrase. If you forget it, nobody can open the file.", 15.sp, Veha.Cocoa)
         val keys = KeyboardOptions(keyboardType = KeyboardType.Password)
         Field(one, { one = it }, "Passphrase", Modifier.fillMaxWidth(), keyboard = keys, hidden = PasswordVisualTransformation())

@@ -89,9 +89,9 @@ fun QrCode(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun MyCodeScreen(name: String, card: String?, onBack: () -> Unit, onScan: () -> Unit) = Column(Modifier.fillMaxSize().background(Veha.Cream).verticalScroll(rememberScrollState())) {
+fun MyCodeScreen(name: String, card: String?, onBack: () -> Unit, onScan: () -> Unit) = Column(Modifier.fillMaxSize().background(Veha.Cream)) {
     BackBar("My code", onBack)
-    Column(Modifier.fillMaxWidth().padding(24.dp, 12.dp), Arrangement.spacedBy(18.dp), Alignment.CenterHorizontally) {
+    Column(Modifier.verticalScroll(rememberScrollState()).fillMaxWidth().padding(24.dp, 12.dp), Arrangement.spacedBy(18.dp), Alignment.CenterHorizontally) {
         Column(Modifier.fillMaxWidth().background(Veha.Teal, RoundedCornerShape(40.dp)).padding(16.dp, 16.dp, 16.dp, 18.dp), Arrangement.spacedBy(14.dp), Alignment.CenterHorizontally) {
             Box(Modifier.fillMaxWidth().aspectRatio(1f).background(Veha.Card, RoundedCornerShape(28.dp)).padding(22.dp)) { card?.let { QrCode(it, Modifier.fillMaxSize()) } }
             Title(name, 26.sp, align = TextAlign.Center)
@@ -126,9 +126,9 @@ fun ScanScreen(message: String?, paused: Boolean, onBack: () -> Unit, onCode: (S
 }
 
 @Composable
-fun VerifyScreen(v: Verification, onBack: () -> Unit, onMatch: () -> Unit, onRescan: () -> Unit) = Column(Modifier.fillMaxSize().background(Veha.Cream).verticalScroll(rememberScrollState())) {
+fun VerifyScreen(v: Verification, onBack: () -> Unit, onMatch: () -> Unit, onRescan: () -> Unit) = Column(Modifier.fillMaxSize().background(Veha.Cream)) {
     BackBar("Check ${v.contact.name}", onBack)
-    Column(Modifier.padding(20.dp, 8.dp), Arrangement.spacedBy(18.dp)) {
+    Column(Modifier.verticalScroll(rememberScrollState()).padding(20.dp, 8.dp), Arrangement.spacedBy(18.dp)) {
         T("Compare these numbers side by side with ${v.contact.name}'s phone. If all 60 digits match, nobody is standing between you.", 15.sp, Veha.Cocoa)
         Column(Modifier.fillMaxWidth().background(Veha.Teal, RoundedCornerShape(36.dp)).padding(20.dp, 26.dp), Arrangement.spacedBy(14.dp)) {
             for (row in v.safetyNumber.split(" ").chunked(3)) Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) { row.forEach { T(it, 24.sp, weight = Weight.Bold) } }

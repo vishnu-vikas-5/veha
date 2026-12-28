@@ -2,7 +2,7 @@
 
 What Veha protects, what it does not, and what is still unproven. The cryptography
 comes from libsodium, but nobody independent has reviewed how Veha uses it. The
-Android parts have been compiled, not run on real phones.
+Android parts have run on an emulator, not on real phones.
 
 ## At a glance
 

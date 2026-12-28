@@ -5,6 +5,7 @@ package veha.core
  * Android and the JDBC stores used in tests run the same text.
  */
 object RelaySql {
+    // for_me: 0 not addressed to me, 1 waiting for an unlock, 2 read.
     val SCHEMA = listOf(
         """CREATE TABLE relay_store (
             digest BLOB NOT NULL PRIMARY KEY,
@@ -38,7 +39,7 @@ object RelaySql {
     const val GET = "SELECT * FROM relay_store WHERE digest = :digest"
     const val OFFERABLE = "SELECT * FROM relay_store WHERE expires_at > :now ORDER BY received_at, rowid"
     const val WAITING = "SELECT * FROM relay_store WHERE for_me = 1 ORDER BY received_at, rowid"
-    const val MARK_OPENED = "UPDATE relay_store SET for_me = 0 WHERE digest = :digest"
+    const val MARK_OPENED = "UPDATE relay_store SET for_me = 2 WHERE digest = :digest"
     const val REPLACE_ENVELOPE = "UPDATE relay_store SET envelope = :envelope WHERE digest = :digest"
     const val HANDOFF = "UPDATE relay_store SET handoffs = handoffs + 1, copies = MAX(1, copies - :given) WHERE digest = :digest"
     const val HANDOFFS = "SELECT COALESCE(MAX(handoffs), 0) FROM relay_store WHERE message_id = :messageId AND mine = 1"
@@ -47,8 +48,8 @@ object RelaySql {
     const val TOTAL_BYTES = "SELECT COALESCE(SUM(size), 0) FROM relay_store"
     const val CARRIED = "SELECT COUNT(*) FROM relay_store WHERE mine = 0 AND for_me = 0 AND expires_at > :now"
     const val EVICTION_CANDIDATE = """SELECT digest FROM relay_store
-        WHERE mine = 0 AND for_me = 0 AND relay_pk = (
-            SELECT relay_pk FROM relay_store WHERE mine = 0 AND for_me = 0
+        WHERE mine = 0 AND for_me <> 1 AND relay_pk = (
+            SELECT relay_pk FROM relay_store WHERE mine = 0 AND for_me <> 1
             GROUP BY relay_pk ORDER BY SUM(size) DESC, MIN(received_at), MIN(rowid) LIMIT 1)
         ORDER BY received_at, rowid LIMIT 1"""
     const val MARK_SEEN = "INSERT OR IGNORE INTO seen_ids (digest, expires_at) VALUES (:digest, :expiresAt)"

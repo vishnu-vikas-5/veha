@@ -14,6 +14,8 @@ class Carried(
     /** Acknowledged handoffs to other phones. */
     val handoffs: Int,
     val size: Int,
+    /** It was for me and has been read. I still pass it on, so that stopping does not give me away. */
+    val opened: Boolean = false,
 ) {
     val protected: Boolean get() = mine || forMe
 }
@@ -39,7 +41,7 @@ interface RelayStore {
     fun deleteMine(messageId: Id16)
     fun delete(digest: Id16)
     fun totalBytes(): Long
-    /** Unexpired envelopes that are neither mine nor waiting for me. */
+    /** Unexpired envelopes that are neither from me nor addressed to me. */
     fun carriedForOthers(now: Long): Int
     /** The oldest unprotected envelope of the sender key that uses the most space. */
     fun evictionCandidate(): Id16?

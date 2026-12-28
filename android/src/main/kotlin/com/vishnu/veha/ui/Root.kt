@@ -4,6 +4,7 @@ import android.content.Intent
 import android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS
 import android.os.Build
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.*
@@ -12,9 +13,11 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
 import com.vishnu.veha.Engine
 import com.vishnu.veha.Stage
 import com.vishnu.veha.Verification
@@ -57,7 +60,24 @@ fun Root(engine: Engine, finger: Fingerprint) = VehaTheme {
                 Stage.UNLOCKED -> Main(engine, finger)
             }
         }
+        if (stage != Stage.UNLOCKED) SystemBars(darkTop = false, darkBottom = false)
     }
+}
+
+/** Keeps the clock, battery and Android's own buttons readable on whatever is behind them. */
+@Composable
+private fun SystemBars(darkTop: Boolean, darkBottom: Boolean) {
+    val window = LocalActivity.current?.window ?: return
+    // Three-button bars get a dark strip, because not every Android build honours a request for dark buttons.
+    val buttons = WindowInsets.tappableElement.asPaddingValues().calculateBottomPadding()
+    val strip = buttons > 0.dp && !darkBottom
+    SideEffect {
+        WindowCompat.getInsetsController(window, window.decorView).run {
+            isAppearanceLightStatusBars = !darkTop
+            isAppearanceLightNavigationBars = !darkBottom && !strip
+        }
+    }
+    if (strip) Box(Modifier.fillMaxSize(), Alignment.BottomCenter) { Box(Modifier.fillMaxWidth().height(buttons).background(Veha.Dark)) }
 }
 
 @Composable
@@ -146,6 +166,7 @@ private fun Main(engine: Engine, finger: Fingerprint) {
     val mesh by engine.mesh.collectAsState()
     val prefs by engine.settings.prefs.collectAsState()
     val still = LocalStill.current
+    val top = stack.last()
     fun open(s: Screen) { if (stack.last() != s) stack += s }
     fun back() { if (stack.size > 1) stack.removeAt(stack.lastIndex) }
     fun tab(t: Tab) { stack[0] = Screen.Tabs(t) }
@@ -233,6 +254,7 @@ private fun Main(engine: Engine, finger: Fingerprint) {
             }
         }
     }
+    SystemBars(darkTop = top is Screen.Chat || top is Screen.KeyWarning, darkBottom = top is Screen.Tabs || top is Screen.Chat)
     if (burst.value < 1f) Burst(burst.value)
 }
 
@@ -245,11 +267,13 @@ private suspend fun Engine.trySend(id: String, text: String, context: android.co
 @Composable
 private fun SaveBackup(engine: Engine, onBack: () -> Unit) {
     val context = LocalContext.current
+    val app = context.applicationContext as com.vishnu.veha.VehaApp
     val scope = rememberCoroutineScope()
     var bytes by remember { mutableStateOf<ByteArray?>(null) }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+        app.choosingFile = false
         val data = bytes
         bytes = null
         if (uri != null && data != null) scope.launch {
@@ -261,6 +285,6 @@ private fun SaveBackup(engine: Engine, onBack: () -> Unit) {
     }
     BackupScreen(busy, message, onBack) { pass ->
         busy = true
-        scope.launch { bytes = engine.export(pass); busy = false; save.launch("veha-backup.veha") }
+        scope.launch { bytes = engine.export(pass); busy = false; app.choosingFile = true; save.launch("veha-backup.veha") }
     }
 }
