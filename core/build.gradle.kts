@@ -17,6 +17,7 @@ dependencies {
     // Compile against the libsodium API only. The app supplies lazysodium-android,
     // computers supply lazysodium-java; both provide the same LazySodium class.
     compileOnly(libs.lazysodium.java)
+    compileOnly(libs.jna)
 
     testFixturesApi(libs.lazysodium.java)
     testFixturesApi(libs.jna)

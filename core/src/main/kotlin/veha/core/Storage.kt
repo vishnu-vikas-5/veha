@@ -39,6 +39,8 @@ interface RelayStore {
     fun deleteMine(messageId: Id16)
     fun delete(digest: Id16)
     fun totalBytes(): Long
+    /** Unexpired envelopes that are neither mine nor waiting for me. */
+    fun carriedForOthers(now: Long): Int
     /** The oldest unprotected envelope of the sender key that uses the most space. */
     fun evictionCandidate(): Id16?
 
@@ -77,16 +79,20 @@ data class StoredMessage(
     override fun toString() = "StoredMessage($id, $direction, $status)"
 }
 
-data class Conversation(val contactId: String, val name: String, val lastText: String, val lastAt: Long, val lastStatus: DeliveryStatus) {
+data class Conversation(val contactId: String, val name: String, val lastText: String, val lastAt: Long,
+    val lastStatus: DeliveryStatus, val lastDirection: Direction, val lastHops: Int) {
     override fun toString() = "Conversation(redacted)"
 }
 
-enum class SecurityEventType { UNLOCK_FAILED, KEY_CHANGED, CONTACT_ADDED, CONTACT_VERIFIED, DATA_EXPORTED }
+enum class SecurityEventType { UNLOCK_FAILED, KEY_CHANGED, CONTACT_ADDED, CONTACT_VERIFIED, DATA_EXPORTED, DATA_IMPORTED }
 
 data class SecurityEvent(val at: Long, val type: SecurityEventType, val contactId: String?)
 
 /** Available only after authentication. */
 interface PrivateStore {
+    /** All or nothing. May be nested. */
+    fun <T> transaction(block: () -> T): T
+
     fun saveIdentity(secret: ByteArray, createdAt: Long)
     fun loadIdentity(): ByteArray?
 

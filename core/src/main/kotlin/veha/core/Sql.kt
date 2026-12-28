@@ -45,6 +45,7 @@ object RelaySql {
     const val DELETE_MINE = "DELETE FROM relay_store WHERE message_id = :messageId AND mine = 1"
     const val DELETE = "DELETE FROM relay_store WHERE digest = :digest"
     const val TOTAL_BYTES = "SELECT COALESCE(SUM(size), 0) FROM relay_store"
+    const val CARRIED = "SELECT COUNT(*) FROM relay_store WHERE mine = 0 AND for_me = 0 AND expires_at > :now"
     const val EVICTION_CANDIDATE = """SELECT digest FROM relay_store
         WHERE mine = 0 AND for_me = 0 AND relay_pk = (
             SELECT relay_pk FROM relay_store WHERE mine = 0 AND for_me = 0
@@ -108,7 +109,7 @@ object PrivateSql {
         ON CONFLICT(contact_id) DO UPDATE SET last_at = MAX(last_at, excluded.last_at)"""
     const val MESSAGE = "SELECT * FROM messages WHERE contact_id = :contactId AND message_id = :messageId"
     const val MESSAGES = "SELECT * FROM messages WHERE contact_id = :contactId ORDER BY sent_at, rowid"
-    const val CONVERSATIONS = """SELECT c.contact_id, k.name, c.last_at, m.body, m.status
+    const val CONVERSATIONS = """SELECT c.contact_id, k.name, c.last_at, m.body, m.status, m.direction, m.hops
         FROM conversations c JOIN contacts k ON k.id = c.contact_id
         JOIN messages m ON m.rowid = (SELECT rowid FROM messages
             WHERE contact_id = c.contact_id ORDER BY sent_at DESC, rowid DESC LIMIT 1)

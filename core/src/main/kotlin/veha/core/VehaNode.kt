@@ -37,6 +37,10 @@ interface NodeListener {
     fun envelopeSent(digest: Id16, peer: String, bytes: Int) {}
     fun envelopeAccepted(digest: Id16, peer: String, hops: Int) {}
     fun rejected(reason: Rejection) {}
+    /** Another phone confirmed it now holds a copy. */
+    fun handedOver(messageId: Id16, mine: Boolean, peer: String) {}
+    /** Something addressed to me arrived while locked. It may be a message or a receipt. */
+    fun arrivedWhileLocked() {}
     fun messageDelivered(contactId: String, messageId: Id16, hops: Int) {}
     fun statusChanged(contactId: String, messageId: Id16, status: DeliveryStatus, hops: Int) {}
 }
@@ -51,7 +55,7 @@ class Vault(val identity: Identity, val store: PrivateStore)
 class VehaNode(
     private val relay: RelayStore,
     private val crypto: Crypto,
-    private val config: NodeConfig,
+    config: NodeConfig,
     private val clock: () -> Long,
     private val listener: NodeListener = object : NodeListener {},
     private val newId: () -> Id16 = { Id16(crypto.randomBytes(Id16.SIZE)) },
@@ -65,6 +69,7 @@ class VehaNode(
         var invalid = 0
     }
 
+    private var config = config
     private val sealer = Sealer(crypto)
     private val routing = config.routing
     private val connections = LinkedHashMap<String, Connection>()
@@ -81,6 +86,11 @@ class VehaNode(
 
     val isUnlocked get() = vault != null
     val peers: Set<String> get() = connections.keys.toSet()
+
+    /** Applies to new messages and to the next time space is needed. */
+    fun updateLimits(lifetimeMs: Long, storageCapBytes: Long) {
+        config = config.copy(lifetimeMs = lifetimeMs, storageCapBytes = storageCapBytes)
+    }
 
     // ---- lock state ----
 
@@ -156,7 +166,7 @@ class VehaNode(
             is Frame.Summary -> onSummary(peer, c, frame)
             is Frame.Request -> onRequest(peer, c, frame)
             is Frame.Transfer -> onTransfer(peer, c, frame)
-            is Frame.Ack -> onAck(c, frame)
+            is Frame.Ack -> onAck(peer, c, frame)
         }
     }
 
@@ -310,17 +320,19 @@ class VehaNode(
         relay.markSeen(digest, seenUntil(e))
         listener.envelopeAccepted(digest, peer, hops)
         announce(carried)
-        if (forMe && vault != null) openWaiting(carried)
+        if (forMe) if (vault != null) openWaiting(carried) else listener.arrivedWhileLocked()
         return null
     }
 
-    private fun onAck(c: Connection, frame: Frame.Ack) {
+    private fun onAck(peer: String, c: Connection, frame: Frame.Ack) {
         var mine = false
         for (digest in frame.digests) {
             val grant = c.grants.remove(digest) ?: continue
             c.known += digest
             relay.recordHandoff(digest, grant.copies)
-            mine = mine || relay.get(digest)?.mine == true
+            val held = relay.get(digest) ?: continue
+            listener.handedOver(held.envelope.id, held.mine, peer)
+            mine = mine || held.mine
         }
         if (mine) syncStatuses()
     }

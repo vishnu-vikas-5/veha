@@ -28,6 +28,7 @@ class Sqlite(path: String = ":memory:", migrations: List<List<String>>) : AutoCl
     }
 
     fun <T> transaction(block: () -> T): T {
+        if (!connection.autoCommit) return block()
         connection.autoCommit = false
         try {
             return block().also { connection.commit() }
@@ -85,6 +86,7 @@ class SqliteRelayStore(path: String = ":memory:") : RelayStore, AutoCloseable {
     override fun deleteMine(messageId: Id16) { db.update(RelaySql.DELETE_MINE, "messageId" to messageId.bytes) }
     override fun delete(digest: Id16) { db.update(RelaySql.DELETE, "digest" to digest.bytes) }
     override fun totalBytes() = db.query(RelaySql.TOTAL_BYTES) { it.getLong(1) }.first()
+    override fun carriedForOthers(now: Long) = db.query(RelaySql.CARRIED, "now" to now) { it.getInt(1) }.first()
     override fun evictionCandidate() = db.query(RelaySql.EVICTION_CANDIDATE) { Id16(it.getBytes(1)) }.firstOrNull()
 
     override fun markSeen(digest: Id16, expiresAt: Long) {
@@ -124,6 +126,7 @@ class SqliteRelayStore(path: String = ":memory:") : RelayStore, AutoCloseable {
 class SqlitePrivateStore(path: String = ":memory:") : PrivateStore, AutoCloseable {
     val db = Sqlite(path, listOf(PrivateSql.SCHEMA))
 
+    override fun <T> transaction(block: () -> T) = db.transaction(block)
     override fun saveIdentity(secret: ByteArray, createdAt: Long) {
         db.update(PrivateSql.SAVE_IDENTITY, "secret" to secret, "createdAt" to createdAt)
     }
@@ -148,7 +151,8 @@ class SqlitePrivateStore(path: String = ":memory:") : PrivateStore, AutoCloseabl
         db.query(PrivateSql.MESSAGE, "contactId" to contactId, "messageId" to id.bytes, map = ::message).firstOrNull()
     override fun messages(contactId: String) = db.query(PrivateSql.MESSAGES, "contactId" to contactId, map = ::message)
     override fun conversations() = db.query(PrivateSql.CONVERSATIONS) {
-        Conversation(it.getString(1), it.getString(2), it.getString(4), it.getLong(3), DeliveryStatus.valueOf(it.getString(5)))
+        Conversation(it.getString(1), it.getString(2), it.getString(4), it.getLong(3),
+            DeliveryStatus.valueOf(it.getString(5)), Direction.valueOf(it.getString(6)), it.getInt(7))
     }
     override fun undelivered() = db.query(PrivateSql.UNDELIVERED, map = ::message)
     override fun updateStatus(contactId: String, id: Id16, status: DeliveryStatus, hops: Int) {

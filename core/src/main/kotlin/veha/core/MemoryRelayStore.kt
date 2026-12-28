@@ -24,6 +24,7 @@ class MemoryRelayStore : RelayStore {
         items.values.filter { it.mine && it.envelope.id == messageId }.forEach { delete(it.digest) }
     override fun delete(digest: Id16) { items.remove(digest)?.let { bytes -= it.size } }
     override fun totalBytes() = bytes
+    override fun carriedForOthers(now: Long) = items.values.count { !it.protected && it.envelope.expiresAt > now }
     override fun evictionCandidate(): Id16? = items.values.filter { !it.protected }
         .groupBy { Id16(it.envelope.relayPk.copyOf(16)) to Id16(it.envelope.relayPk.copyOfRange(16, 32)) }.values
         .maxByOrNull { group -> group.sumOf { it.size } }

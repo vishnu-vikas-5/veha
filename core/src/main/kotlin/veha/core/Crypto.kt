@@ -1,6 +1,8 @@
 package veha.core
 
 import com.goterl.lazysodium.LazySodium
+import com.goterl.lazysodium.interfaces.PwHash
+import com.sun.jna.NativeLong
 
 class CryptoException(what: String) : Exception(what)
 
@@ -74,6 +76,33 @@ class Crypto(private val sodium: LazySodium) {
         return out
     }
 
+    /** Argon2id. Slow and memory-hungry on purpose. */
+    fun stretch(secret: ByteArray, salt: ByteArray, ops: Int, memBytes: Int): ByteArray {
+        require(salt.size == PWHASH_SALT)
+        val out = ByteArray(32)
+        check(sodium.cryptoPwHash(out, out.size, secret, secret.size, salt, ops.toLong(), NativeLong(memBytes.toLong()),
+            PwHash.Alg.PWHASH_ALG_ARGON2ID13), "argon2id")
+        return out
+    }
+
+    /** XChaCha20-Poly1305. The random nonce is stored in front of the result. */
+    fun encrypt(plain: ByteArray, key: ByteArray, context: ByteArray): ByteArray {
+        val nonce = randomBytes(NONCE)
+        val out = ByteArray(plain.size + 16)
+        check(sodium.cryptoAeadXChaCha20Poly1305IetfEncrypt(out, null, plain, plain.size.toLong(), context,
+            context.size.toLong(), null, nonce, key), "encrypt")
+        return nonce + out
+    }
+
+    fun decrypt(sealed: ByteArray, key: ByteArray, context: ByteArray): ByteArray? {
+        if (sealed.size < NONCE + 16) return null
+        val cipher = sealed.copyOfRange(NONCE, sealed.size)
+        val out = ByteArray(cipher.size - 16)
+        val ok = sodium.cryptoAeadXChaCha20Poly1305IetfDecrypt(out, null, null, cipher, cipher.size.toLong(), context,
+            context.size.toLong(), sealed.copyOf(NONCE), key)
+        return if (ok) out else null
+    }
+
     private fun check(ok: Boolean, what: String) {
         if (!ok) throw CryptoException("libsodium failed: $what")
     }
@@ -85,5 +114,7 @@ class Crypto(private val sodium: LazySodium) {
         const val BOX_SK = 32
         const val SIG = 64
         const val SEAL_OVERHEAD = 48
+        const val PWHASH_SALT = 16
+        private const val NONCE = 24
     }
 }
